@@ -156,6 +156,12 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  function icon(name, extraClass) {
+    return global.ApogeeIcons && typeof global.ApogeeIcons.get === 'function'
+      ? global.ApogeeIcons.get(name, extraClass)
+      : '';
+  }
+
   function sizeSvgForSlot(svgMarkup, pxSize) {
     if (!svgMarkup) return '';
     return String(svgMarkup).replace(
@@ -172,8 +178,8 @@
       label: 'Grounded',
       points: 0,
       depth: 0,
-      emoji: '⬛',
-      color: '#64748b'
+      iconKey: 'tier_miss',
+      color: '#5C5E66'
     };
   }
 
@@ -196,7 +202,22 @@
     const toast = document.createElement('div');
     const variant = type ? ' toast-' + type : '';
     toast.className = 'toast' + variant;
-    toast.textContent = String(message);
+
+    const iconMap = {
+      success: 'check',
+      warning: 'zap',
+      error: 'close'
+    };
+    const iconName = iconMap[type] || '';
+    if (iconName) {
+      toast.style.display = 'flex';
+      toast.style.alignItems = 'center';
+      toast.style.gap = '8px';
+      toast.innerHTML = icon(iconName) + '<span>' + escapeHtml(String(message)) + '</span>';
+    } else {
+      toast.textContent = String(message);
+    }
+
     container.appendChild(toast);
 
     setTimeout(function () {
@@ -279,7 +300,7 @@
         badgeEl.innerHTML = sizeSvgForSlot(buddy.svg, 24);
         badgeEl.title = buddy.name + ' (' + buddy.species + ')';
       } else {
-        badgeEl.textContent = '🛰️';
+        badgeEl.innerHTML = icon('copilots');
         badgeEl.title = buddy ? buddy.name + ' (' + buddy.species + ')' : 'Assigned Cosmic Co-Pilot';
       }
     }
@@ -291,7 +312,7 @@
     const depthEl = $('hud-depth');
 
     if (streakEl) {
-      streakEl.textContent = '🔥 ' + (state.stats.currentStreak || 0);
+      streakEl.innerHTML = icon('streak') + ' ' + (state.stats.currentStreak || 0);
     }
     if (depthEl) {
       const shownDepth =
@@ -417,7 +438,8 @@
     }
     if (statusBadgeEl) {
       if (completedToday && todayRecord) {
-        statusBadgeEl.textContent = 'Mission Complete • ' + formatMeters(todayRecord.totalDepth);
+        statusBadgeEl.innerHTML =
+          icon('check') + ' <span>Mission Complete • ' + escapeHtml(formatMeters(todayRecord.totalDepth)) + '</span>';
         statusBadgeEl.classList.add('pill-cyan');
         statusBadgeEl.classList.remove('pill-status');
       } else {
@@ -446,7 +468,7 @@
     const quoteEl = $('home-buddy-quote');
 
     if (buddy) {
-      if (avatarEl) avatarEl.innerHTML = sizeSvgForSlot(buddy.svg, 50);
+      if (avatarEl) avatarEl.innerHTML = buddy.svg ? sizeSvgForSlot(buddy.svg, 50) : sizeSvgForSlot(icon('copilots'), 50);
       if (nameEl) nameEl.textContent = buddy.name + ' • ' + buddy.species;
       if (quoteEl) {
         const idleQuote = pickRandom(
@@ -456,7 +478,7 @@
         quoteEl.textContent = '"' + idleQuote + '"';
       }
     } else {
-      if (avatarEl) avatarEl.textContent = '🛰️';
+      if (avatarEl) avatarEl.innerHTML = sizeSvgForSlot(icon('copilots'), 50);
       if (nameEl) nameEl.textContent = 'Lumen • Solar Probe';
       if (quoteEl) quoteEl.textContent = '"Telemetry nominal. Plot a trajectory beyond the crowd."';
     }
@@ -485,15 +507,19 @@
     const allPrompts = getAllPromptsSafe();
 
     grid.innerHTML = packs
-      .map(function (pack) {
+      .map(function (pack, idx) {
         const allowed = new Set(pack.categories || []);
         const count = allPrompts.filter((p) => p && allowed.has(p.category)).length;
         const catCount = (pack.categories || []).length;
+        const packIndex = pack.icon || String(idx + 1).padStart(2, '0');
         return (
           '<button type="button" class="pack-card" data-pack-id="' + escapeHtml(pack.id) + '">' +
           '  <div>' +
           '    <div class="pack-card-top">' +
-          '      <span class="pack-icon" aria-hidden="true">' + escapeHtml(pack.icon || '🌌') + '</span>' +
+          '      <div style="display:inline-flex;align-items:center;gap:10px;">' +
+          '        <span class="pack-icon" aria-hidden="true">' + icon(pack.iconKey) + '</span>' +
+          '        <span class="pack-index mono" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.14em;">' + escapeHtml(packIndex) + '</span>' +
+          '      </div>' +
           '      <span class="pack-badge">7 SECTORS</span>' +
           '    </div>' +
           '    <h3 class="pack-title">' + escapeHtml(pack.title) + '</h3>' +
@@ -501,7 +527,7 @@
           '  </div>' +
           '  <div class="pack-meta">' +
           '    <span>' + catCount + (catCount === 1 ? ' Category' : ' Categories') + '</span>' +
-          '    <span class="mono">' + count + ' Prompts in Orbit</span>' +
+          '    <span class="mono" style="display:inline-flex;align-items:center;gap:6px;">' + count + ' Prompts ' + icon('arrowRight') + '</span>' +
           '  </div>' +
           '</button>'
         );
@@ -695,10 +721,10 @@
     const catInfo =
       scoring && scoring.CATEGORIES && scoring.CATEGORIES[prompt.category]
         ? scoring.CATEGORIES[prompt.category]
-        : { icon: '🌌', label: prompt.category || 'Sector' };
+        : { iconKey: prompt.category || 'scan', label: prompt.category || 'Sector' };
 
     if (catBadgeEl) {
-      catBadgeEl.textContent = (catInfo.icon ? catInfo.icon + ' ' : '') + catInfo.label;
+      catBadgeEl.innerHTML = icon(catInfo.iconKey || prompt.category) + ' ' + escapeHtml(catInfo.label);
     }
 
     if (constraintEl) {
@@ -978,7 +1004,11 @@
     const tierInfo = getTierInfo(resultObj.tier);
     if (tierBadgeEl) {
       tierBadgeEl.className = 'tier-badge ' + tierCssClass(resultObj.tier);
-      tierBadgeEl.textContent = String(tierInfo.label || resultObj.tier).toUpperCase();
+      tierBadgeEl.innerHTML =
+        icon(tierInfo.iconKey || ('tier_' + resultObj.tier)) +
+        ' <span>' +
+        escapeHtml(String(tierInfo.label || resultObj.tier).toUpperCase()) +
+        '</span>';
     }
 
     if (answerTextEl) {
@@ -1010,20 +1040,26 @@
 
     const buddy = getEquippedBuddy();
     if (buddy) {
-      if (buddyAvatarEl) buddyAvatarEl.innerHTML = sizeSvgForSlot(buddy.svg, 42);
+      if (buddyAvatarEl) {
+        buddyAvatarEl.innerHTML = buddy.svg ? sizeSvgForSlot(buddy.svg, 42) : sizeSvgForSlot(icon('copilots'), 42);
+      }
       if (buddyQuoteEl) {
         const pool = buddy.reactions && buddy.reactions[resultObj.tier];
         const quote = pickRandom(pool, 'Onward into the void!');
         buddyQuoteEl.textContent = '"' + quote + '"';
       }
     } else {
-      if (buddyAvatarEl) buddyAvatarEl.textContent = '🛰️';
+      if (buddyAvatarEl) buddyAvatarEl.innerHTML = sizeSvgForSlot(icon('copilots'), 42);
       if (buddyQuoteEl) buddyQuoteEl.textContent = '"Onward into the void!"';
     }
 
     const isLast = dive.index >= dive.prompts.length - 1;
     if (nextBtnEl) {
-      nextBtnEl.textContent = isLast ? 'Open Flight Recorder →' : 'Next Sector →';
+      nextBtnEl.innerHTML =
+        '<span>' +
+        (isLast ? 'Open Flight Recorder' : 'Next Sector') +
+        '</span> ' +
+        icon('arrowRight');
       nextBtnEl.focus();
     }
 
@@ -1196,9 +1232,10 @@
       modeLabelEl.textContent = String(logData.modeLabel || 'Mission').toUpperCase() + ' COMPLETE';
     }
     if (rankBadgeEl && rank) {
-      rankBadgeEl.textContent = (rank.emoji ? rank.emoji + ' ' : '') + rank.title;
+      rankBadgeEl.innerHTML = icon(rank.iconKey || 'crown') + ' <span>' + escapeHtml(rank.title) + '</span>';
     }
     if (pureBadgeEl) {
+      pureBadgeEl.innerHTML = icon('blind') + ' <span>BLIND FLIGHT (No Scans)</span>';
       pureBadgeEl.classList.toggle('hidden', !logData.pureDive);
     }
     if (totalDepthEl) {
@@ -1240,8 +1277,8 @@
             '    <div class="log-depth-bar-fill" style="width:' + barPct.toFixed(1) + '%;background:' + escapeHtml(tierInfo.color) + ';"></div>' +
             '  </div>' +
             '  <div class="log-prompt-meta">' +
-            '    <span class="tier-badge ' + tierCssClass(r.tier) + '">' + escapeHtml(tierInfo.label) + '</span>' +
-            '    <strong class="mono">+' + formatMeters(r.depth || 0) + '</strong>' +
+            '    <span class="tier-badge ' + tierCssClass(r.tier) + '">' + icon(tierInfo.iconKey || ('tier_' + r.tier)) + ' ' + escapeHtml(tierInfo.label) + '</span>' +
+            '    <strong class="mono" style="display:inline-flex;align-items:center;gap:4px;">' + icon('altitude') + ' +' + formatMeters(r.depth || 0) + '</strong>' +
             '  </div>' +
             '</div>'
           );
@@ -1325,7 +1362,8 @@
           const crowdPct = pctByNorm.get(norm);
           const pctLabel = crowdPct != null ? ' • ' + crowdPct + '%' : '';
           return (
-            '<span class="trench-answer-chip' + (isUser ? ' user-pick' : '') + '">' +
+            '<span class="trench-answer-chip' + (isUser ? ' user-pick' : '') + '"' + (isUser ? ' style="display:inline-flex;align-items:center;gap:5px;"' : '') + '>' +
+            (isUser ? icon('check') + ' ' : '') +
             escapeHtml(ans.text) +
             (pctLabel ? '<span class="mono" style="opacity:0.8;">' + escapeHtml(pctLabel) + '</span>' : '') +
             '</span>'
@@ -1336,7 +1374,7 @@
       return (
         '<div class="trench-tier-group">' +
         '  <div class="trench-tier-header">' +
-        '    <span class="tier-badge ' + tierCssClass(tierId) + '">' + escapeHtml(tierInfo.label) + '</span>' +
+        '    <span class="tier-badge ' + tierCssClass(tierId) + '">' + icon(tierInfo.iconKey || ('tier_' + tierId)) + ' ' + escapeHtml(tierInfo.label) + '</span>' +
         '    <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">+' + formatMeters(tierInfo.depth) + ' • ' + list.length + (list.length === 1 ? ' answer' : ' answers') + '</span>' +
         '  </div>' +
         '  <div class="trench-chip-list">' + chipsHtml + '</div>' +
@@ -1416,15 +1454,15 @@
 
         const actionHtml = isUnlocked
           ? isEquipped
-            ? '<button type="button" class="btn btn-secondary btn-sm" disabled>Assigned ✓</button>'
+            ? '<button type="button" class="btn btn-secondary btn-sm" disabled>' + icon('check') + ' <span>Assigned</span></button>'
             : '<button type="button" class="btn btn-primary btn-sm" data-equip-buddy="' + escapeHtml(b.id) + '">Assign Co-Pilot</button>'
-          : '<span class="pill" style="background:rgba(255,255,255,0.06);color:var(--text-muted);">🔒 Locked</span>';
+          : '<span class="pill" style="background:rgba(255,255,255,0.06);color:var(--text-muted);">' + icon('lock') + ' <span>Locked</span></span>';
 
         return (
           '<article class="' + cardClass + '" data-buddy-card="' + escapeHtml(b.id) + '">' +
           '  <div class="buddy-card-top">' +
           '    <div class="buddy-avatar" data-buddy-voice="' + escapeHtml(b.id) + '" title="Click to ping ' + escapeHtml(b.name) + '">' +
-          sizeSvgForSlot(b.svg, 44) +
+          (b.svg ? sizeSvgForSlot(b.svg, 44) : sizeSvgForSlot(icon('copilots'), 44)) +
           '    </div>' +
           '    <div>' +
           '      <span class="eyebrow" style="color:' + escapeHtml(b.color || 'var(--accent-gold)') + ';">' + escapeHtml(b.rarity || 'Co-Pilot') + '</span>' +
@@ -1458,18 +1496,18 @@
     if (kpiEl) {
       const singularityLabel = getTierInfo('krillion').label;
       const kpis = [
-        { label: 'Total Missions', value: (stats.totalDives || 0).toLocaleString() },
-        { label: 'Peak Altitude', value: formatMeters(stats.bestDepth || 0) },
-        { label: 'Total Ascended', value: formatMeters(stats.totalMeters || 0) },
-        { label: 'Launch Streak', value: (stats.currentStreak || 0) + ' (Max ' + (stats.maxStreak || 0) + ')' },
-        { label: singularityLabel + ' Hits', value: String(stats.krillionsFound || 0) },
-        { label: 'Blind Flights', value: String(stats.pureDives || 0) }
+        { label: 'Total Missions', iconKey: 'launchpad', value: (stats.totalDives || 0).toLocaleString() },
+        { label: 'Peak Altitude', iconKey: 'altitude', value: formatMeters(stats.bestDepth || 0) },
+        { label: 'Total Ascended', iconKey: 'arrowUp', value: formatMeters(stats.totalMeters || 0) },
+        { label: 'Launch Streak', iconKey: 'streak', value: (stats.currentStreak || 0) + ' (Max ' + (stats.maxStreak || 0) + ')' },
+        { label: singularityLabel + ' Hits', iconKey: 'tier_krillion', value: String(stats.krillionsFound || 0) },
+        { label: 'Blind Flights', iconKey: 'blind', value: String(stats.pureDives || 0) }
       ];
       kpiEl.innerHTML = kpis
         .map(function (k) {
           return (
             '<div class="kpi-card">' +
-            '  <div class="kpi-label">' + escapeHtml(k.label) + '</div>' +
+            '  <div class="kpi-label" style="display:inline-flex;align-items:center;gap:6px;">' + icon(k.iconKey) + ' <span>' + escapeHtml(k.label) + '</span></div>' +
             '  <div class="kpi-value">' + escapeHtml(k.value) + '</div>' +
             '</div>'
           );
@@ -1492,7 +1530,7 @@
         const widthPct = Math.round((count / maxCount) * 100);
         return (
           '<div class="tier-bar-row">' +
-          '  <span class="tier-badge ' + tierCssClass(tid) + '">' + escapeHtml(tierInfo.label) + '</span>' +
+          '  <span class="tier-badge ' + tierCssClass(tid) + '">' + icon(tierInfo.iconKey || ('tier_' + tid)) + ' ' + escapeHtml(tierInfo.label) + '</span>' +
           '  <div class="tier-bar-track">' +
           '    <div class="tier-bar-fill" style="width:' + widthPct + '%;background:' + escapeHtml(tierInfo.color) + ';"></div>' +
           '  </div>' +
@@ -1530,13 +1568,18 @@
 
       cards.push(
         '<div class="archive-day-card' + (completed ? ' completed' : '') + '">' +
-        '  <div class="mono" style="font-size:0.78rem;color:var(--text-muted);">' + escapeHtml(dateKey) + '</div>' +
+        '  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+        '    <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">' + escapeHtml(dateKey) + '</span>' +
+        (completed
+          ? '    <span style="color:var(--accent-mint);display:inline-flex;" title="Completed">' + icon('check') + '</span>'
+          : '    <span style="color:var(--text-muted);display:inline-flex;" title="Uncharted">' + icon('scan') + '</span>') +
+        '  </div>' +
         '  <strong style="font-size:0.92rem;">' + escapeHtml(label) + '</strong>' +
         (completed
-          ? '  <div class="mono" style="color:var(--accent-gold);font-weight:700;">' + formatMeters(record.totalDepth) + '</div>' +
+          ? '  <div class="mono" style="display:inline-flex;align-items:center;gap:5px;color:var(--accent-gold);font-weight:700;">' + icon('altitude') + ' ' + formatMeters(record.totalDepth) + '</div>' +
             '  <button type="button" class="btn btn-secondary btn-sm" data-archive-view="' + escapeHtml(dateKey) + '">View Flight Recorder</button>'
           : '  <div style="font-size:0.82rem;color:var(--text-secondary);">Uncharted</div>' +
-            '  <button type="button" class="btn btn-primary btn-sm" data-archive-play="' + escapeHtml(dateKey) + '">Launch Day</button>') +
+            '  <button type="button" class="btn btn-primary btn-sm" data-archive-play="' + escapeHtml(dateKey) + '">Launch Day ' + icon('arrowRight') + '</button>') +
         '</div>'
       );
     }
@@ -1595,7 +1638,7 @@
         return (
           '<div class="buddy-card equipped">' +
           '  <div class="buddy-card-top">' +
-          '    <div class="buddy-avatar">' + sizeSvgForSlot(b.svg, 44) + '</div>' +
+          '    <div class="buddy-avatar">' + (b.svg ? sizeSvgForSlot(b.svg, 44) : sizeSvgForSlot(icon('copilots'), 44)) + '</div>' +
           '    <div>' +
           '      <span class="eyebrow" style="color:' + escapeHtml(b.color || 'var(--accent-gold)') + ';">' + escapeHtml(b.rarity || 'Unlocked') + '</span>' +
           '      <h3 class="pack-title">' + escapeHtml(b.name) + ' • ' + escapeHtml(b.species) + '</h3>' +

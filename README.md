@@ -50,6 +50,7 @@ Then open `http://localhost:8765/` in your browser.
     │   ├── storage.js          # localStorage persistence (apogee_v1), streaks, buddy unlocks
     │   └── audio.js            # Procedural Web Audio API telemetry & cosmic synth SFX
     └── ui/
+        ├── icons.js            # 48 bespoke 1.5px-stroke geometric/observatory SVG icons
         ├── ocean-canvas.js     # 60fps 5-zone cosmic ascent HTML5 Canvas renderer
         ├── puffer-party.js     # Reactor Rush (AI bots & pass-and-play arena)
         └── app.js              # Main controller, Flight Recorder, Scan the Sector, Archive

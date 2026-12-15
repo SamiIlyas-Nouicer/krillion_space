@@ -9,8 +9,9 @@
       label: 'Grounded',
       points: 0,
       depth: 0,
-      emoji: '⬛',
-      color: '#64748b',
+      emoji: '▫',
+      iconKey: 'tier_miss',
+      color: '#5C5E66',
       crowdRange: [0, 0]
     },
     plankton: {
@@ -18,8 +19,9 @@
       label: 'Gravity Well',
       points: 10,
       depth: 100,
-      emoji: '🪨',
-      color: '#94a3b8',
+      emoji: '○',
+      iconKey: 'tier_plankton',
+      color: '#8B919A',
       crowdRange: [34, 58]
     },
     too_clever: {
@@ -27,8 +29,9 @@
       label: 'Decoy Signal',
       points: 15,
       depth: 150,
-      emoji: '🛰️',
-      color: '#ff7a45',
+      emoji: '◈',
+      iconKey: 'tier_too_clever',
+      color: '#D97742',
       crowdRange: [18, 30]
     },
     schooler: {
@@ -36,8 +39,9 @@
       label: 'Low Orbit',
       points: 30,
       depth: 300,
-      emoji: '🚀',
-      color: '#ff4d6d',
+      emoji: '▲',
+      iconKey: 'tier_schooler',
+      color: '#E6482E',
       crowdRange: [8, 17]
     },
     rare: {
@@ -45,8 +49,9 @@
       label: 'Deep Space',
       points: 60,
       depth: 600,
-      emoji: '☄️',
-      color: '#38bdf8',
+      emoji: '◇',
+      iconKey: 'tier_rare',
+      color: '#5DA9C7',
       crowdRange: [2, 7]
     },
     deep_cut: {
@@ -54,8 +59,9 @@
       label: 'Nebula',
       points: 85,
       depth: 850,
-      emoji: '🌌',
-      color: '#c084fc',
+      emoji: '◆',
+      iconKey: 'tier_deep_cut',
+      color: '#A882D6',
       crowdRange: [0.4, 1.9]
     },
     krillion: {
@@ -64,20 +70,21 @@
       points: 100,
       depth: 1000,
       emoji: '✦',
-      color: '#ffb703',
+      iconKey: 'tier_krillion',
+      color: '#D4AF6A',
       crowdRange: [0.05, 0.35]
     }
   };
 
   const CATEGORIES = {
-    geography: { id: 'geography', label: 'Geography', icon: '🛰️', color: '#38bdf8' },
-    nature: { id: 'nature', label: 'Nature', icon: '🧬', color: '#34d399' },
-    science: { id: 'science', label: 'Science', icon: '⚛️', color: '#a78bfa' },
-    history: { id: 'history', label: 'History', icon: '🏛️', color: '#ffb703' },
-    popculture: { id: 'popculture', label: 'Pop Culture', icon: '📡', color: '#ff4d6d' },
-    food: { id: 'food', label: 'Food & Drink', icon: '🛸', color: '#ff7a45' },
-    sports: { id: 'sports', label: 'Sports & Games', icon: '🕹️', color: '#60a5fa' },
-    arts: { id: 'arts', label: 'Arts & Lit', icon: '✨', color: '#c084fc' }
+    geography: { id: 'geography', label: 'Geography', icon: '◈', iconKey: 'geography', color: '#5DA9C7' },
+    nature: { id: 'nature', label: 'Nature', icon: '◈', iconKey: 'nature', color: '#52B788' },
+    science: { id: 'science', label: 'Science', icon: '◈', iconKey: 'science', color: '#A882D6' },
+    history: { id: 'history', label: 'History', icon: '◈', iconKey: 'history', color: '#D4AF6A' },
+    popculture: { id: 'popculture', label: 'Pop Culture', icon: '◈', iconKey: 'popculture', color: '#E6482E' },
+    food: { id: 'food', label: 'Food & Drink', icon: '◈', iconKey: 'food', color: '#D97742' },
+    sports: { id: 'sports', label: 'Sports & Games', icon: '◈', iconKey: 'sports', color: '#6E8FD6' },
+    arts: { id: 'arts', label: 'Arts & Lit', icon: '◈', iconKey: 'arts', color: '#C48BB8' }
   };
 
   const PACKS = [
@@ -86,51 +93,57 @@
       title: 'Grand Cosmos Mix',
       subtitle: 'All 8 telemetry sectors across the known universe',
       categories: ['geography', 'nature', 'science', 'history', 'popculture', 'food', 'sports', 'arts'],
-      icon: '🌌'
+      icon: '01',
+      iconKey: 'pack_all'
     },
     {
       id: 'geography',
       title: 'Atlas Orbit',
       subtitle: 'Worlds, capitals, rivers & orbital landmarks',
       categories: ['geography'],
-      icon: '🛰️'
+      icon: '02',
+      iconKey: 'pack_geography'
     },
     {
       id: 'nature',
       title: 'Biosphere Sector',
       subtitle: 'Planetary lifeforms, ecosystems & rare fauna',
       categories: ['nature'],
-      icon: '🧬'
+      icon: '03',
+      iconKey: 'pack_nature'
     },
     {
       id: 'science',
       title: 'Quantum Lab',
       subtitle: 'Astrophysics, discoveries, tech & deep history',
       categories: ['science', 'history'],
-      icon: '⚛️'
+      icon: '04',
+      iconKey: 'pack_science'
     },
     {
       id: 'popculture',
       title: 'Culture Nebula',
       subtitle: 'Broadcasts, cinema, arts & transmissions',
       categories: ['popculture', 'arts'],
-      icon: '📡'
+      icon: '05',
+      iconKey: 'pack_popculture'
     },
     {
       id: 'food',
       title: 'Galactic Arcade',
       subtitle: 'Galley rations, global cuisine, sports & games',
       categories: ['food', 'sports'],
-      icon: '🕹️'
+      icon: '06',
+      iconKey: 'pack_food'
     }
   ];
 
   const DIVE_RANKS = [
-    { minPoints: 600, title: 'Singularity Sovereign', emoji: '✦', color: '#ffb703', zone: 'The Apogee' },
-    { minPoints: 450, title: 'Void Pathfinder', emoji: '🌌', color: '#c084fc', zone: 'Deep Void' },
-    { minPoints: 300, title: 'Star Navigator', emoji: '☄️', color: '#38bdf8', zone: 'Nebula Drift' },
-    { minPoints: 150, title: 'Orbital Scout', emoji: '🚀', color: '#ff4d6d', zone: 'Low Orbit' },
-    { minPoints: 0, title: 'Pad Cadet', emoji: '🪨', color: '#94a3b8', zone: 'Launch Pad' }
+    { minPoints: 600, title: 'Singularity Sovereign', emoji: '✦', iconKey: 'crown', color: '#D4AF6A', zone: 'The Apogee' },
+    { minPoints: 450, title: 'Void Pathfinder', emoji: '◆', iconKey: 'tier_deep_cut', color: '#A882D6', zone: 'Deep Void' },
+    { minPoints: 300, title: 'Star Navigator', emoji: '◇', iconKey: 'tier_rare', color: '#5DA9C7', zone: 'Nebula Drift' },
+    { minPoints: 150, title: 'Orbital Scout', emoji: '○', iconKey: 'launchpad', color: '#E6482E', zone: 'Low Orbit' },
+    { minPoints: 0, title: 'Pad Cadet', emoji: '▫', iconKey: 'altitude', color: '#8B919A', zone: 'Launch Pad' }
   ];
 
   function hashString(str) {
@@ -243,6 +256,7 @@
         return {
           title: rank.title,
           emoji: rank.emoji,
+          iconKey: rank.iconKey,
           color: rank.color,
           zone: rank.zone
         };
@@ -252,6 +266,7 @@
     return {
       title: fallback.title,
       emoji: fallback.emoji,
+      iconKey: fallback.iconKey,
       color: fallback.color,
       zone: fallback.zone
     };
@@ -421,23 +436,23 @@
 
   function generateShareText({ modeLabel, dateKey, results, totalPoints, totalDepth, pureDive }) {
     const label = modeLabel || 'Daily Flight';
-    const header = '✦ APOGEE • ' + label + (dateKey ? ' • ' + dateKey : '');
+    const header = '✦ APOGEE // ' + label + (dateKey ? ' // ' + dateKey : '');
     const depth = Number(totalDepth) || 0;
     const pts = Number(totalPoints) || 0;
-    const pureBadge = pureDive ? ' • ✦ Blind Flight' : '';
-    const statsLine = '🚀 ' + depth + ' LY (' + pts + ' pts)' + pureBadge;
+    const pureBadge = pureDive ? ' [BLIND FLIGHT]' : '';
+    const statsLine = depth + ' LY (' + pts + ' pts)' + pureBadge;
 
     const list = Array.isArray(results) ? results : [];
-    const emojis = list.map((r) => {
+    const sequence = list.map((r) => {
       const tid = extractTierId(r);
       return (TIERS[tid] || TIERS.miss).emoji;
-    }).join('');
+    }).join(' ');
 
     return [
       header,
       statsLine,
-      emojis || '⬛',
-      'Chart the unknown • APOGEE ✦'
+      sequence || TIERS.miss.emoji,
+      'Chart the unknown // APOGEE ✦'
     ].join('\n');
   }
 

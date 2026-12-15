@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#08060f" />
-  <meta name="description" content="APOGEE — Escape the Common. Reach the Void. Score higher by transmitting rarer valid answers across 5 cosmic orbital zones." />
-  <title>APOGEE — Escape the Common. Reach the Void.</title>
+  <meta name="theme-color" content="#090A0C" />
+  <meta name="description" content="APOGEE — Escape the Crowd's Gravity. Score higher by transmitting rarer valid answers across 5 celestial altitude zones." />
+  <title>APOGEE — Celestial Observatory &amp; Orbital Trivia</title>
 
-  <!-- Inline SVG Favicon (zero external request) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308060f'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='11' transform='rotate(-28 32 32)' fill='none' stroke='%23ff4d6d' stroke-width='3' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffb703' stroke-width='1.5' opacity='0.45'/%3E%3Cpath d='M32 10 L36.5 27.5 L54 32 L36.5 36.5 L32 54 L27.5 36.5 L10 32 L27.5 27.5 Z' fill='%23ffb703'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23faf5ed'/%3E%3C/svg%3E" />
+  <!-- Inline SVG Favicon: Burnished Champagne Gold & Archival Ivory Astrolabe -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23090A0C'/%3E%3Crect x='3' y='3' width='58' height='58' rx='8' fill='none' stroke='%23D4AF6A' stroke-width='1.5' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23D4AF6A' stroke-width='2'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9' transform='rotate(-26 32 32)' fill='none' stroke='%23F2EDE4' stroke-width='1.6' opacity='0.85'/%3E%3Cpath d='M32 10 L35.2 28.8 L54 32 L35.2 35.2 L32 54 L28.8 35.2 L10 32 L28.8 28.8 Z' fill='%23D4AF6A'/%3E%3Ccircle cx='32' cy='32' r='2.8' fill='%23F2EDE4'/%3E%3C/svg%3E" />
 
-  <!-- Optional Google Fonts with clean offline geometric & monospace fallbacks -->
+  <!-- Swiss Observatory Typography: Bricolage Grotesque, Plus Jakarta Sans, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Full-viewport 60fps Cosmic Ascent Canvas -->
+  <!-- Full-viewport 60fps Astronomical Star-Chart & Astrolabe Canvas -->
   <canvas id="ocean-canvas" aria-hidden="true"></canvas>
 
-  <!-- Fixed Altitude Rail (Left rail on desktop, compact HUD bar on mobile <= 768px) -->
+  <!-- Fixed Vernier Altitude Rail (Left chronometer scale on desktop, compact HUD bar on mobile <= 768px) -->
   <aside id="depth-rail" aria-label="Orbital Altitude Meter">
     <div class="rail-header">
-      <span class="rail-label">ALTITUDE</span>
+      <span class="rail-label">VERNIER // ALTITUDE</span>
       <strong id="rail-depth-value" class="mono">0 LY</strong>
     </div>
 
@@ -37,7 +37,13 @@
         <span data-depth="6000 LY"></span>
       </div>
       <div id="rail-fill" class="rail-fill" style="height: 0%;"></div>
-      <div id="rail-buddy-badge" class="rail-buddy-badge" title="Assigned Cosmic Co-Pilot">🛰️</div>
+      <div id="rail-buddy-badge" class="rail-buddy-badge" title="Assigned Cosmic Co-Pilot">
+        <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <circle cx="12" cy="12" r="7.5"/>
+          <ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-22 12 12)"/>
+          <circle cx="12" cy="12" r="2.2"/>
+        </svg>
+      </div>
     </div>
 
     <div class="rail-footer">
@@ -47,41 +53,96 @@
 
   <!-- App Shell -->
   <div id="app-shell" class="app-shell">
-    <!-- Sticky Top Header -->
+    <!-- Sticky Top Instrument Header -->
     <header id="app-header" class="app-header glass-surface">
       <div class="header-inner">
         <button id="brand-home-btn" class="brand-btn" type="button" aria-label="Return to Apogee Home">
-          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.2"/>
+              <polygon points="12 2 14.1 9.9 22 12 14.1 14.1 12 22 9.9 14.1 2 12 9.9 9.9"/>
+              <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
           <span class="brand-text-group">
             <span class="brand-title">APOGEE</span>
-            <span class="brand-badge">ORBITAL TRIVIA</span>
+            <span class="brand-badge">OBS // ORBITAL TELEMETRY</span>
           </span>
         </button>
 
         <nav class="primary-nav" aria-label="Primary Navigation">
           <button id="nav-home" class="nav-tab active" type="button" data-view="home">
-            <span class="nav-icon" aria-hidden="true">🚀</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <polygon points="12 2.5 16.5 15 12 12.5 7.5 15"/>
+                <line x1="12" y1="12.5" x2="12" y2="21.5"/>
+                <line x1="5.5" y1="19" x2="8.5" y2="16"/>
+                <line x1="18.5" y1="19" x2="15.5" y2="16"/>
+                <line x1="8" y1="21.5" x2="16" y2="21.5"/>
+              </svg>
+            </span>
             <span class="nav-label">Launchpad</span>
           </button>
           <button id="nav-puffer" class="nav-tab" type="button" data-view="puffer">
-            <span class="nav-icon" aria-hidden="true">⚛️</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
+              </svg>
+            </span>
             <span class="nav-label">Reactor Rush</span>
           </button>
           <button id="nav-buddies" class="nav-tab" type="button" data-view="buddies">
-            <span class="nav-icon" aria-hidden="true">🛸</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="7.5"/>
+                <ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-22 12 12)"/>
+                <circle cx="12" cy="12" r="2.2"/>
+                <line x1="12" y1="2" x2="12" y2="4.5"/>
+                <line x1="12" y1="19.5" x2="12" y2="22"/>
+              </svg>
+            </span>
             <span class="nav-label">Co-Pilots</span>
           </button>
           <button id="nav-stats" class="nav-tab" type="button" data-view="stats">
-            <span class="nav-icon" aria-hidden="true">📡</span>
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <path d="M5.5 7.5a9.2 9.2 0 0 0 11 11"/>
+                <line x1="8" y1="10" x2="14" y2="16"/>
+                <line x1="12.5" y1="11.5" x2="17" y2="7"/>
+                <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/>
+                <path d="M6.5 19.5h11"/>
+                <path d="M13 4a7 7 0 0 1 7 7"/>
+              </svg>
+            </span>
             <span class="nav-label">Telemetry</span>
           </button>
         </nav>
 
         <div class="hud-pills">
-          <div id="hud-streak" class="hud-pill hud-pill-streak" title="Daily Mission Streak">🔥 0</div>
+          <div id="hud-streak" class="hud-pill hud-pill-streak" title="Daily Mission Streak">
+            <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M12 2.5C14.8 6.4 18 9.2 18 14a6 6 0 0 1-12 0c0-2.6 1.2-4.8 2.6-6.6l1.4 2.4L12 2.5z"/>
+            </svg>
+            <span>0</span>
+          </div>
           <div id="hud-depth" class="hud-pill hud-pill-depth mono" title="Current / Best Altitude">0 LY</div>
-          <button id="hud-how-btn" class="hud-icon-btn" type="button" aria-label="How to Play" title="Mission Briefing">?</button>
-          <button id="hud-settings-btn" class="hud-icon-btn" type="button" aria-label="Settings" title="Mission Control Settings">⚙</button>
+          <button id="hud-how-btn" class="hud-icon-btn" type="button" aria-label="How to Play" title="Mission Briefing">
+            <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.2"/>
+              <path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 3.9"/>
+              <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+          <button id="hud-settings-btn" class="hud-icon-btn" type="button" aria-label="Settings" title="Mission Control Settings">
+            <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+              <circle cx="12" cy="12" r="7.2"/>
+            </svg>
+          </button>
         </div>
       </div>
     </header>
@@ -90,64 +151,85 @@
     <main id="app-main" class="app-main">
       <!-- 1. HOME / LAUNCHPAD VIEW -->
       <section id="view-home" class="view active" aria-labelledby="home-hero-title">
-        <!-- Hero Daily Mission Card -->
-        <article id="daily-card" class="glass-card hero-daily-card">
-          <div class="daily-card-top">
-            <div class="daily-meta-row">
-              <span class="pill pill-cyan">DAILY MISSION</span>
-              <span id="daily-date-label" class="daily-date-label mono">Today</span>
-            </div>
-            <span id="daily-status-badge" class="pill pill-status">Ready for Launch</span>
-          </div>
-
-          <div class="daily-hero-body">
-            <div class="daily-copy">
-              <h1 id="home-hero-title" class="hero-title">Escape the Crowd's Gravity.</h1>
-              <p class="hero-subtitle">
-                Every prompt has many valid answers — obvious picks trap you in the Gravity Well, while rare deep-space cuts catapult you toward <strong>The Apogee</strong>.
-              </p>
-            </div>
-
-            <div class="daily-actions">
-              <button id="btn-start-daily" class="btn btn-primary btn-lg" type="button">
-                <span>Launch Daily Mission</span>
-                <span aria-hidden="true">↑</span>
-              </button>
-              <button id="btn-view-daily-log" class="btn btn-secondary btn-lg hidden" type="button">
-                <span>View Flight Recorder</span>
-              </button>
-              <button id="btn-open-archive" class="btn btn-ghost" type="button">
-                <span>7-Day Flight Log</span>
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Assigned Co-Pilot Companion Bar -->
-        <section class="glass-card buddy-companion-bar" aria-label="Assigned Cosmic Co-Pilot">
-          <div class="buddy-bar-left">
-            <button id="btn-pat-buddy" class="buddy-avatar-btn" type="button" title="Ping Co-Pilot">
-              <span id="home-buddy-avatar" class="buddy-avatar-lg">🛰️</span>
-            </button>
-            <div class="buddy-bar-info">
-              <div class="buddy-name-row">
-                <span class="eyebrow">ASSIGNED CO-PILOT</span>
-                <h2 id="home-buddy-name" class="buddy-bar-name">Vesper-1</h2>
+        <!-- Asymmetric Hero Bento: Daily Mission + Co-Pilot Dock -->
+        <div class="home-hero-bento">
+          <!-- Hero Daily Mission Card -->
+          <article id="daily-card" class="glass-card hero-daily-card">
+            <svg class="hero-orbital-watermark" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+              <circle cx="120" cy="120" r="102" stroke="#D4AF6A" stroke-width="0.9" stroke-dasharray="4 6" />
+              <circle cx="120" cy="120" r="76" stroke="#F2EDE4" stroke-width="0.75" opacity="0.65" />
+              <ellipse cx="120" cy="120" rx="112" ry="38" transform="rotate(-24 120 120)" stroke="#D4AF6A" stroke-width="1" />
+              <ellipse cx="120" cy="120" rx="92" ry="28" transform="rotate(32 120 120)" stroke="#F2EDE4" stroke-width="0.75" opacity="0.5" />
+              <circle cx="195" cy="78" r="3.2" fill="#D4AF6A" />
+              <circle cx="58" cy="158" r="2.2" fill="#F2EDE4" />
+            </svg>
+            <div class="daily-card-top">
+              <div class="daily-meta-row">
+                <span class="pill pill-cyan">SYS // DAILY MISSION</span>
+                <span id="daily-date-label" class="daily-date-label mono">Today</span>
               </div>
-              <p id="home-buddy-quote" class="buddy-quote">"Telemetry nominal. Plot a trajectory beyond the crowd."</p>
+              <span id="daily-status-badge" class="pill pill-status">Ready for Launch</span>
             </div>
-          </div>
-          <div class="buddy-bar-actions">
-            <button id="btn-change-buddy" class="btn btn-secondary btn-sm" type="button">Switch Co-Pilot</button>
-          </div>
-        </section>
+
+            <div class="daily-hero-body">
+              <div class="daily-copy">
+                <h1 id="home-hero-title" class="hero-title">Escape the Crowd’s <em>Gravity.</em></h1>
+                <p class="hero-subtitle">
+                  Every prompt accepts many valid answers — obvious picks tether you to the Gravity Well, while rare deep-space cuts propel your instrument toward <strong>The Apogee</strong>.
+                </p>
+              </div>
+
+              <div class="daily-actions">
+                <button id="btn-start-daily" class="btn btn-primary btn-lg" type="button">
+                  <span>Launch Daily Mission</span>
+                  <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                    <line x1="12" y1="19.5" x2="12" y2="4.5"/>
+                    <polyline points="6.5 10 12 4.5 17.5 10"/>
+                  </svg>
+                </button>
+                <button id="btn-view-daily-log" class="btn btn-secondary btn-lg hidden" type="button">
+                  <span>View Flight Recorder</span>
+                </button>
+                <button id="btn-open-archive" class="btn btn-ghost" type="button">
+                  <span>7-Day Flight Log</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Assigned Co-Pilot Companion Dock -->
+          <section class="glass-card buddy-companion-bar" aria-label="Assigned Cosmic Co-Pilot">
+            <div class="buddy-bar-left">
+              <button id="btn-pat-buddy" class="buddy-avatar-btn" type="button" title="Ping Co-Pilot">
+                <span id="home-buddy-avatar" class="buddy-avatar-lg">
+                  <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                    <circle cx="12" cy="12" r="7.5"/>
+                    <ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-22 12 12)"/>
+                    <circle cx="12" cy="12" r="2.2"/>
+                  </svg>
+                </span>
+              </button>
+              <div class="buddy-bar-info">
+                <div class="buddy-name-row">
+                  <span class="eyebrow">DECK // ASSIGNED CO-PILOT</span>
+                  <h2 id="home-buddy-name" class="buddy-bar-name">Vesper-1</h2>
+                </div>
+                <p id="home-buddy-quote" class="buddy-quote">"Telemetry nominal. Plot a trajectory beyond the crowd."</p>
+              </div>
+            </div>
+            <div class="buddy-bar-actions">
+              <button id="btn-change-buddy" class="btn btn-secondary btn-sm" type="button">Switch Co-Pilot</button>
+            </div>
+          </section>
+        </div>
 
         <!-- Orbital Packs & Pace -->
         <section class="home-section" aria-labelledby="packs-heading">
           <div class="section-header-row">
             <div>
+              <span class="eyebrow">CALIBRATION // SECTORS &amp; TEMPO</span>
               <h2 id="packs-heading" class="section-title">Orbital Packs &amp; Pace</h2>
-              <p class="section-subtitle">Calibrate your countdown tempo and launch into curated cosmic sectors.</p>
+              <p class="section-subtitle">Calibrate your chronometer tempo and launch into curated celestial sectors.</p>
             </div>
 
             <div id="pace-selector" class="pace-selector" role="group" aria-label="Mission Pace">
@@ -174,20 +256,31 @@
         <!-- Reactor Rush Quick-Launch Card -->
         <article class="glass-card puffer-launch-card">
           <div class="puffer-launch-content">
-            <div class="puffer-launch-icon" aria-hidden="true">⚛️</div>
+            <div class="puffer-launch-icon" aria-hidden="true">
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
+                <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
+              </svg>
+            </div>
             <div class="puffer-launch-copy">
               <div class="puffer-launch-badges">
-                <span class="pill pill-amber">CONTAINMENT DUEL</span>
+                <span class="pill pill-amber">SYS // CONTAINMENT DUEL</span>
                 <span class="pill pill-elo mono">RATING <span id="home-puffer-elo">1000</span></span>
               </div>
               <h2 class="section-title">Reactor Rush</h2>
               <p class="section-subtitle">
-                Take turns transmitting unique valid answers before the unstable plasma core goes critical. Track the used-answer ticker, bank Flux Points, and trigger Rarity Cooling to outlast your rival!
+                Transmit unique valid answers turn-by-turn before the unstable plasma core breaches containment. Monitor the live ticker, bank Flux Points, and trigger Rarity Cooling to outlast your rival.
               </p>
             </div>
           </div>
           <button id="btn-go-puffer" class="btn btn-amber btn-lg" type="button">
-            Enter Reactor Bay →
+            <span>Enter Reactor Bay</span>
+            <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <line x1="4.5" y1="12" x2="19.5" y2="12"/>
+              <polyline points="14 6.5 19.5 12 14 17.5"/>
+            </svg>
           </button>
         </article>
       </section>
@@ -221,7 +314,17 @@
 
             <div class="stage-controls-right">
               <button id="btn-sonar-ping" class="btn btn-sonar" type="button" title="Reveal a subtle clue (disables Blind Flight badge)">
-                <span class="sonar-wave" aria-hidden="true">📡</span>
+                <span class="sonar-wave" aria-hidden="true">
+                  <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5"/>
+                    <circle cx="12" cy="12" r="4.5"/>
+                    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+                    <line x1="12" y1="1.5" x2="12" y2="5.5"/>
+                    <line x1="12" y1="18.5" x2="12" y2="22.5"/>
+                    <line x1="1.5" y1="12" x2="5.5" y2="12"/>
+                    <line x1="18.5" y1="12" x2="22.5" y2="12"/>
+                  </svg>
+                </span>
                 <span>Signal Scan</span>
                 <span id="sonar-count" class="sonar-count mono">2</span>
               </button>
@@ -240,15 +343,15 @@
 
           <!-- Signal Scan Reveal Box -->
           <div id="dive-hint-box" class="dive-hint-box hidden" role="status" aria-live="polite">
-            <span class="hint-label">SIGNAL SCAN</span>
+            <span class="hint-label">SCAN // CLUE</span>
             <p id="dive-hint-text" class="hint-text"></p>
           </div>
 
           <!-- 3-Second Preview Overlay -->
           <div id="dive-preview-overlay" class="dive-preview-overlay hidden" aria-live="assertive">
-            <span class="preview-kicker">READ THE TELEMETRY</span>
+            <span class="preview-kicker">INSTRUMENT LOCK // READ TELEMETRY</span>
             <div id="preview-countdown" class="preview-countdown mono">3</div>
-            <span class="preview-sub">Comms unlock in a moment...</span>
+            <span class="preview-sub">Comms channel opens momentarily...</span>
           </div>
 
           <!-- Answer Input Form -->
@@ -259,14 +362,14 @@
                 id="dive-answer-input"
                 class="dive-input"
                 type="text"
-                placeholder="Transmit an obscure valid answer..."
+                placeholder="Type your transmission..."
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
                 maxlength="90"
               />
               <button id="btn-submit-answer" class="btn btn-primary btn-submit" type="submit">
-                Launch Answer
+                Transmit
               </button>
             </div>
             <p id="dive-input-feedback" class="dive-input-feedback" role="status" aria-live="polite"></p>
@@ -284,11 +387,11 @@
 
             <div class="reveal-deltas">
               <div class="delta-box">
-                <span class="delta-label">ALTITUDE BOOST</span>
+                <span class="delta-label">ALTITUDE DELTA</span>
                 <strong id="reveal-depth-delta" class="delta-value mono">+0 LY</strong>
               </div>
               <div class="delta-box">
-                <span class="delta-label">POINTS</span>
+                <span class="delta-label">SCORE DELTA</span>
                 <strong id="reveal-points-delta" class="delta-value mono">+0</strong>
               </div>
             </div>
@@ -302,13 +405,23 @@
 
           <!-- Co-Pilot Reaction Bubble -->
           <div class="reveal-buddy-bubble">
-            <span id="reveal-buddy-avatar" class="reveal-buddy-avatar">🛰️</span>
+            <span id="reveal-buddy-avatar" class="reveal-buddy-avatar">
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="7.5"/>
+                <ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-22 12 12)"/>
+                <circle cx="12" cy="12" r="2.2"/>
+              </svg>
+            </span>
             <p id="reveal-buddy-quote" class="reveal-buddy-quote"></p>
           </div>
 
           <div class="reveal-actions">
             <button id="btn-next-prompt" class="btn btn-primary btn-lg" type="button">
-              Next Sector →
+              <span>Next Sector</span>
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <line x1="4.5" y1="12" x2="19.5" y2="12"/>
+                <polyline points="14 6.5 19.5 12 14 17.5"/>
+              </svg>
             </button>
           </div>
         </article>
@@ -321,7 +434,14 @@
           <div class="log-header-badges">
             <span id="log-mode-label" class="pill pill-cyan">DAILY MISSION COMPLETE</span>
             <span id="log-rank-badge" class="pill pill-gold">Void Navigator</span>
-            <span id="log-pure-badge" class="pill pill-pure hidden">✦ BLIND FLIGHT (No Scans)</span>
+            <span id="log-pure-badge" class="pill pill-pure hidden">
+              <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <path d="M2.5 12s3.8-6 9.5-6 9.5 6 9.5 6-3.8 6-9.5 6-9.5-6-9.5-6z"/>
+                <circle cx="12" cy="12" r="2.6"/>
+                <line x1="4" y1="20" x2="20" y2="4"/>
+              </svg>
+              <span>BLIND FLIGHT (No Scans)</span>
+            </span>
           </div>
 
           <div class="log-hero-metrics">
@@ -360,8 +480,9 @@
         <section class="glass-card trench-explorer-card" aria-labelledby="trench-heading">
           <div class="trench-header">
             <div>
+              <span class="eyebrow">ARCHIVE // SPECTROGRAPH</span>
               <h2 id="trench-heading" class="section-title">Scan the Sector — Crowd Answer Distribution</h2>
-              <p class="section-subtitle">Inspect every accepted answer across all cosmic rarity tiers for each prompt.</p>
+              <p class="section-subtitle">Inspect every accepted answer across all celestial rarity tiers for each prompt.</p>
             </div>
           </div>
           <div id="trench-tabs" class="trench-tabs" role="tablist" aria-label="Prompt Sector Tabs">
@@ -383,9 +504,9 @@
       <section id="view-buddies" class="view" aria-labelledby="buddies-heading">
         <div class="glass-card view-banner-card">
           <div>
-            <span class="eyebrow">FLIGHT DECK ROSTER</span>
+            <span class="eyebrow">FLIGHT DECK // ROSTER</span>
             <h1 id="buddies-heading" class="section-title">Cosmic Co-Pilots</h1>
-            <p class="section-subtitle">Unlock eccentric orbital companions through mission milestones and assign one to ride your altitude gauge.</p>
+            <p class="section-subtitle">Unlock celestial orbital companions through mission milestones and assign one to ride your vernier altitude rail.</p>
           </div>
           <div class="banner-stat-pill">
             <span class="metric-label">CLEARED</span>
@@ -402,7 +523,7 @@
       <section id="view-stats" class="view" aria-labelledby="stats-heading">
         <div class="glass-card view-banner-card">
           <div>
-            <span class="eyebrow">MISSION CONTROL ARCHIVE</span>
+            <span class="eyebrow">OBSERVATORY // MISSION ARCHIVE</span>
             <h1 id="stats-heading" class="section-title">Orbital Telemetry &amp; 7-Day Archive</h1>
             <p class="section-subtitle">Lifetime launches, rarity tier mastery, Reactor Rush rating, and recent Daily Mission flight logs.</p>
           </div>
@@ -444,11 +565,16 @@
     <div id="modal-how-to-play" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-how-title">
       <div class="modal-header">
         <h2 id="modal-how-title" class="modal-title">Mission Briefing — APOGEE</h2>
-        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">
+          <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/>
+            <line x1="18.5" y1="5.5" x2="5.5" y2="18.5"/>
+          </svg>
+        </button>
       </div>
       <div class="modal-body how-to-body">
         <p class="how-intro">
-          You have a category prompt and a countdown clock. Transmit a <strong>valid answer</strong> — the rarer your pick, the higher you rocket past the crowd's gravity!
+          You are issued a celestial sector prompt and a chronometer countdown. Transmit a <strong>valid answer</strong> — the rarer your pick, the higher your instrument ascends beyond the crowd's gravity.
         </p>
 
         <div class="how-tiers-grid">
@@ -474,14 +600,14 @@
           </div>
           <div class="how-tier-row">
             <span class="tier-badge tier-krillion">SINGULARITY</span>
-            <span>Ultra-rare cosmic legend (100 pts / 1,000 LY!).</span>
+            <span>Ultra-rare celestial legend (100 pts / 1,000 LY).</span>
           </div>
         </div>
 
         <ul class="how-tips-list">
-          <li><strong>Signal Scans:</strong> Spend a Signal Scan mid-prompt for a subtle clue. Complete a mission with zero scans to earn the <strong>Blind Flight</strong> badge!</li>
-          <li><strong>5 Cosmic Zones:</strong> Ascend from Launch Pad (0 LY) through Low Orbit, Nebula Drift, Deep Void, and past 6,000 LY into <strong>The Apogee</strong>.</li>
-          <li><strong>Reactor Rush:</strong> Outlast an AI rival in turn-based containment trivia — watch the used-answer ticker, bank Flux Points, and trigger Rarity Cooling before the unstable plasma core pops!</li>
+          <li><strong>Signal Scans:</strong> Spend a Signal Scan mid-prompt for a subtle clue. Complete a mission with zero scans to earn the <strong>Blind Flight</strong> badge.</li>
+          <li><strong>5 Celestial Zones:</strong> Ascend from Launch Pad (0 LY) through Low Orbit, Nebula Drift, Deep Void, and past 6,000 LY into <strong>The Apogee</strong>.</li>
+          <li><strong>Reactor Rush:</strong> Outlast an AI rival in turn-based containment trivia — monitor the used-answer ticker, bank Flux Points, and trigger Rarity Cooling before the plasma core breaches.</li>
         </ul>
       </div>
       <div class="modal-footer">
@@ -493,7 +619,12 @@
     <div id="modal-settings" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
       <div class="modal-header">
         <h2 id="modal-settings-title" class="modal-title">Mission Control Settings</h2>
-        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">
+          <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/>
+            <line x1="18.5" y1="5.5" x2="5.5" y2="18.5"/>
+          </svg>
+        </button>
       </div>
       <div class="modal-body settings-list">
         <label class="setting-row" for="setting-sound">
@@ -507,7 +638,7 @@
         <label class="setting-row" for="setting-ambient">
           <span class="setting-info">
             <strong>Cosmic Ambience</strong>
-            <small>Subtle deep-space cabin hum during active missions.</small>
+            <small>Subtle observatory cabin resonance during active missions.</small>
           </span>
           <input id="setting-ambient" class="toggle-input" type="checkbox" />
         </label>
@@ -545,7 +676,12 @@
     <div id="modal-archive" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-archive-title">
       <div class="modal-header">
         <h2 id="modal-archive-title" class="modal-title">7-Day Flight Log</h2>
-        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">
+          <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/>
+            <line x1="18.5" y1="5.5" x2="5.5" y2="18.5"/>
+          </svg>
+        </button>
       </div>
       <div class="modal-body">
         <p class="modal-subtitle">Replay any missed Daily Mission from the past week.</p>
@@ -562,7 +698,12 @@
     <div id="modal-unlock" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-unlock-title">
       <div class="modal-header">
         <h2 id="modal-unlock-title" class="modal-title">New Co-Pilot Cleared for Flight!</h2>
-        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">
+          <svg class="apogee-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/>
+            <line x1="18.5" y1="5.5" x2="5.5" y2="18.5"/>
+          </svg>
+        </button>
       </div>
       <div class="modal-body">
         <div id="unlock-modal-list" class="unlock-modal-list">
@@ -570,7 +711,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-primary" type="button" data-close-modal>Affirmative!</button>
+        <button class="btn btn-primary" type="button" data-close-modal>Affirmative</button>
       </div>
     </div>
   </div>
@@ -578,11 +719,12 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- EXACT Script Load Order -->
+  <!-- EXACT Script Load Order (icons.js loaded before scoring.js) -->
   <script defer src="js/data/prompts-part1.js"></script>
   <script defer src="js/data/prompts-part2.js"></script>
   <script defer src="js/data/buddies.js"></script>
   <script defer src="js/engine/matcher.js"></script>
+  <script defer src="js/ui/icons.js"></script>
   <script defer src="js/engine/scoring.js"></script>
   <script defer src="js/engine/storage.js"></script>
   <script defer src="js/engine/audio.js"></script>
