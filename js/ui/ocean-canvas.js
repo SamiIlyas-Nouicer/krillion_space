@@ -1,9 +1,9 @@
 /**
- * APOGEE — 60fps HTML5 2D Astronomical Star-Chart & Astrolabe Observatory Engine
- * Smoothly interpolates altitude across 5 celestial zones with a matte archival
- * charcoal sky, hairline astrolabe coordinate arcs, degree tick marks, pinpoint
- * magnitude stars, understated constellations, drifting comets, and a burnished
- * champagne-gold astrolabe eclipse halo at The Apogee (6000+ LY).
+ * APOGEE — 60fps HTML5 2D Flight Board Noir Star-Chart & Astrolabe Backdrop Engine
+ * Smoothly interpolates altitude across 5 celestial zones over a matte anodized
+ * graphite backdrop (#111214 to #161719) with hairline astrolabe coordinate arcs,
+ * degree tick marks, pinpoint magnitude stars, understated constellations, drifting
+ * comets, and an aviation-amber astrolabe eclipse halo at The Apogee (6000+ LY).
  */
 (function (global) {
   'use strict';
@@ -14,8 +14,8 @@
       name: 'Launch Pad',
       minDepth: 0,
       maxDepth: 1000,
-      top: [9, 10, 12],
-      bottom: [19, 17, 15],
+      top: [17, 18, 20],
+      bottom: [22, 23, 25],
       color: '#D97742'
     },
     {
@@ -23,17 +23,17 @@
       name: 'Low Orbit',
       minDepth: 1000,
       maxDepth: 2500,
-      top: [9, 10, 12],
-      bottom: [13, 15, 20],
-      color: '#5DA9C7'
+      top: [17, 18, 20],
+      bottom: [21, 23, 26],
+      color: '#38BDF8'
     },
     {
       id: 'nebula',
       name: 'Nebula Drift',
       minDepth: 2500,
       maxDepth: 4000,
-      top: [9, 10, 12],
-      bottom: [14, 14, 19],
+      top: [17, 18, 20],
+      bottom: [21, 22, 25],
       color: '#A882D6'
     },
     {
@@ -41,8 +41,8 @@
       name: 'Deep Void',
       minDepth: 4000,
       maxDepth: 6000,
-      top: [8, 9, 11],
-      bottom: [11, 12, 16],
+      top: [16, 17, 19],
+      bottom: [20, 21, 24],
       color: '#E6482E'
     },
     {
@@ -50,22 +50,22 @@
       name: 'The Apogee',
       minDepth: 6000,
       maxDepth: 11000,
-      top: [8, 9, 11],
-      bottom: [17, 15, 12],
-      color: '#D4AF6A'
+      top: [16, 17, 19],
+      bottom: [22, 22, 24],
+      color: '#F5B700'
     }
   ];
 
   const TIER_COLORS = {
-    miss: '#6C6963',
-    plankton: '#9A958C',
+    miss: '#6E7482',
+    plankton: '#A6ABB6',
     'too-clever': '#D97742',
     too_clever: '#D97742',
     schooler: '#E6482E',
-    rare: '#5DA9C7',
+    rare: '#38BDF8',
     'deep-cut': '#A882D6',
     deep_cut: '#A882D6',
-    krillion: '#D4AF6A'
+    krillion: '#F5B700'
   };
 
   let canvas = null;
@@ -179,8 +179,8 @@
     warpStreaks.length = 0;
     apogeeStardust.length = 0;
 
-    // Crisp pinpoint stars with subtle archival magnitude variation
-    const starTints = ['242, 237, 228', '212, 175, 106', '175, 206, 222', '224, 218, 208'];
+    // Crisp pinpoint stars with subtle titanium & amber magnitude variation
+    const starTints = ['250, 250, 250', '245, 183, 0', '56, 189, 248', '166, 171, 182'];
     for (let i = 0; i < 180; i++) {
       const magRoll = Math.random();
       stars.push({
@@ -237,8 +237,8 @@
     // Restrained mineral dust washes for Nebula Drift (2500 - 4000 LY)
     const cloudDefs = [
       { x: 0.26, y: 0.32, rx: 0.34, color: '168, 130, 214' },
-      { x: 0.74, y: 0.28, rx: 0.38, color: '93, 169, 199' },
-      { x: 0.54, y: 0.68, rx: 0.4, color: '212, 175, 106' }
+      { x: 0.74, y: 0.28, rx: 0.38, color: '56, 189, 248' },
+      { x: 0.54, y: 0.68, rx: 0.4, color: '245, 183, 0' }
     ];
     for (let i = 0; i < cloudDefs.length; i++) {
       nebulaClouds.push({
@@ -263,9 +263,9 @@
       ]
     );
 
-    // Fine mineral dust motes
+    // Fine titanium & mineral dust motes
     for (let i = 0; i < 48; i++) {
-      const palette = i % 3 === 0 ? '212, 175, 106' : i % 2 === 0 ? '168, 130, 214' : '242, 237, 228';
+      const palette = i % 3 === 0 ? '245, 183, 0' : i % 2 === 0 ? '168, 130, 214' : '250, 250, 250';
       cosmicDust.push({
         x: Math.random(),
         y: Math.random(),
@@ -293,8 +293,8 @@
     }
 
     pulsars.push(
-      { x: 0.22, y: 0.28, color: '93, 169, 199', phase: 0.4, rate: 1.5 },
-      { x: 0.79, y: 0.42, color: '212, 175, 106', phase: 2.2, rate: 1.2 },
+      { x: 0.22, y: 0.28, color: '56, 189, 248', phase: 0.4, rate: 1.5 },
+      { x: 0.79, y: 0.42, color: '245, 183, 0', phase: 2.2, rate: 1.2 },
       { x: 0.46, y: 0.78, color: '230, 72, 46', phase: 4.1, rate: 1.8 }
     );
 
@@ -353,7 +353,7 @@
       Math.max(width, height) * 0.92
     );
     vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(4, 5, 7, 0.55)');
+    vig.addColorStop(1, 'rgba(11, 12, 14, 0.52)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, width, height);
   }
@@ -375,13 +375,13 @@
     ctx.translate(cx, cy);
     ctx.rotate(slowRot);
 
-    ctx.strokeStyle = 'rgba(242, 237, 228, 0.045)';
+    ctx.strokeStyle = 'rgba(250, 250, 250, 0.04)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(0, 0, baseR, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(212, 175, 106, 0.055)';
+    ctx.strokeStyle = 'rgba(245, 183, 0, 0.045)';
     ctx.beginPath();
     ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2);
     ctx.stroke();
@@ -392,7 +392,7 @@
       const isMajor = i % 6 === 0;
       const rIn = baseR - (isMajor ? 9 : 4);
       const rOut = baseR;
-      ctx.strokeStyle = isMajor ? 'rgba(212, 175, 106, 0.11)' : 'rgba(242, 237, 228, 0.05)';
+      ctx.strokeStyle = isMajor ? 'rgba(245, 183, 0, 0.09)' : 'rgba(250, 250, 250, 0.045)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
@@ -405,22 +405,22 @@
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-0.32 + counterRot);
-    ctx.strokeStyle = 'rgba(242, 237, 228, 0.04)';
+    ctx.strokeStyle = 'rgba(250, 250, 250, 0.035)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.ellipse(0, 0, baseR * 1.24, baseR * 0.38, 0, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.rotate(0.64);
-    ctx.strokeStyle = 'rgba(212, 175, 106, 0.038)';
+    ctx.strokeStyle = 'rgba(245, 183, 0, 0.032)';
     ctx.beginPath();
     ctx.ellipse(0, 0, baseR * 1.05, baseR * 0.29, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
     // Subtle zenith/nadir hairline axis
-    const axisAlpha = clamp(0.03 + (depth / 6000) * 0.025, 0.03, 0.055);
-    ctx.strokeStyle = 'rgba(242, 237, 228, ' + axisAlpha.toFixed(3) + ')';
+    const axisAlpha = clamp(0.025 + (depth / 6000) * 0.02, 0.025, 0.045);
+    ctx.strokeStyle = 'rgba(250, 250, 250, ' + axisAlpha.toFixed(3) + ')';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(cx - baseR * 1.1, cy);
@@ -437,19 +437,19 @@
     if (strength <= 0.01) return;
 
     ctx.save();
-    // Subtle twilight warm ochre horizon glow
+    // Restrained aviation-amber horizon trace over matte graphite
     const horizonGrad = ctx.createRadialGradient(
       width * 0.54,
       height * 1.05,
       20,
       width * 0.54,
       height * 1.0,
-      Math.max(width, height) * 0.68
+      Math.max(width, height) * 0.65
     );
-    horizonGrad.addColorStop(0, 'rgba(212, 175, 106, ' + (0.14 * strength).toFixed(3) + ')');
-    horizonGrad.addColorStop(0.38, 'rgba(217, 119, 66, ' + (0.09 * strength).toFixed(3) + ')');
-    horizonGrad.addColorStop(0.75, 'rgba(23, 20, 18, ' + (0.04 * strength).toFixed(3) + ')');
-    horizonGrad.addColorStop(1, 'rgba(9, 10, 12, 0)');
+    horizonGrad.addColorStop(0, 'rgba(245, 183, 0, ' + (0.06 * strength).toFixed(3) + ')');
+    horizonGrad.addColorStop(0.4, 'rgba(217, 119, 66, ' + (0.035 * strength).toFixed(3) + ')');
+    horizonGrad.addColorStop(0.75, 'rgba(22, 23, 25, ' + (0.03 * strength).toFixed(3) + ')');
+    horizonGrad.addColorStop(1, 'rgba(17, 18, 20, 0)');
     ctx.fillStyle = horizonGrad;
     ctx.fillRect(0, 0, width, height);
 
@@ -460,8 +460,8 @@
     for (let i = 0; i < 3; i++) {
       const cycle = reducedMotion ? (i * 0.33 + 0.25) : ((elapsed * 0.12 + i * 0.33) % 1);
       const r = 64 + cycle * maxR;
-      const alpha = (1 - cycle) * 0.09 * strength;
-      ctx.strokeStyle = 'rgba(212, 175, 106, ' + alpha.toFixed(3) + ')';
+      const alpha = (1 - cycle) * 0.075 * strength;
+      ctx.strokeStyle = 'rgba(245, 183, 0, ' + alpha.toFixed(3) + ')';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, r, Math.PI, 0);
@@ -482,8 +482,8 @@
       const ey = e.y * height;
       const fade = clamp(e.y, 0.05, 1) * strength;
       ctx.fillStyle = e.isGold
-        ? 'rgba(212, 175, 106, ' + (0.55 * fade).toFixed(3) + ')'
-        : 'rgba(217, 119, 66, ' + (0.48 * fade).toFixed(3) + ')';
+        ? 'rgba(245, 183, 0, ' + (0.42 * fade).toFixed(3) + ')'
+        : 'rgba(217, 119, 66, ' + (0.36 * fade).toFixed(3) + ')';
       ctx.beginPath();
       ctx.arc(ex, ey, e.r, 0, Math.PI * 2);
       ctx.fill();
@@ -541,9 +541,9 @@
         const x2 = sx - dirX * len;
         const y2 = sy - dirY * len;
         let streakRgb = s.tint;
-        if (warpState.tier === 'rare') streakRgb = i % 2 === 0 ? '93, 169, 199' : '242, 237, 228';
-        else if (warpState.tier === 'deep_cut') streakRgb = i % 2 === 0 ? '168, 130, 214' : '242, 237, 228';
-        else if (warpState.tier === 'krillion') streakRgb = i % 3 === 0 ? '242, 237, 228' : '212, 175, 106';
+        if (warpState.tier === 'rare') streakRgb = i % 2 === 0 ? '56, 189, 248' : '250, 250, 250';
+        else if (warpState.tier === 'deep_cut') streakRgb = i % 2 === 0 ? '168, 130, 214' : '250, 250, 250';
+        else if (warpState.tier === 'krillion') streakRgb = i % 3 === 0 ? '250, 250, 250' : '245, 183, 0';
 
         const grad = ctx.createLinearGradient(sx, sy, x2, y2);
         grad.addColorStop(0, 'rgba(' + streakRgb + ', ' + clamp(alpha * 1.15, 0, 1).toFixed(3) + ')');
@@ -565,7 +565,7 @@
       // Crisp 1px astronomical crosshair flare on first-magnitude stars
       if (s.bright && starVis > 0.5) {
         const len = s.r * 3.2 * twinkle;
-        ctx.strokeStyle = 'rgba(242, 237, 228, ' + (alpha * 0.36).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(250, 250, 250, ' + (alpha * 0.34).toFixed(3) + ')';
         ctx.lineWidth = 0.75;
         ctx.beginPath();
         ctx.moveTo(sx - len, sy);
@@ -591,17 +591,17 @@
     const py = height + planetR * 0.78;
 
     const limbGlow = ctx.createRadialGradient(px, py, planetR * 0.95, px, py, planetR * 1.06);
-    limbGlow.addColorStop(0, 'rgba(9, 10, 12, 0)');
-    limbGlow.addColorStop(0.55, 'rgba(93, 169, 199, ' + (0.14 * strength).toFixed(3) + ')');
-    limbGlow.addColorStop(0.78, 'rgba(212, 175, 106, ' + (0.06 * strength).toFixed(3) + ')');
-    limbGlow.addColorStop(1, 'rgba(9, 10, 12, 0)');
+    limbGlow.addColorStop(0, 'rgba(17, 18, 20, 0)');
+    limbGlow.addColorStop(0.55, 'rgba(56, 189, 248, ' + (0.09 * strength).toFixed(3) + ')');
+    limbGlow.addColorStop(0.78, 'rgba(245, 183, 0, ' + (0.045 * strength).toFixed(3) + ')');
+    limbGlow.addColorStop(1, 'rgba(17, 18, 20, 0)');
     ctx.fillStyle = limbGlow;
     ctx.beginPath();
     ctx.arc(px, py, planetR * 1.06, 0, Math.PI * 2);
     ctx.fill();
 
     // Dashed orbital telemetry trajectory arc
-    ctx.strokeStyle = 'rgba(242, 237, 228, ' + (0.08 * strength).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(250, 250, 250, ' + (0.075 * strength).toFixed(3) + ')';
     ctx.setLineDash([5, 9]);
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -625,15 +625,15 @@
       ctx.rotate(sat.tilt);
       ctx.scale(sat.dir * sat.scale, sat.scale);
 
-      ctx.fillStyle = 'rgba(93, 169, 199, ' + (0.18 * strength).toFixed(3) + ')';
-      ctx.strokeStyle = 'rgba(242, 237, 228, ' + (0.28 * strength).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(56, 189, 248, ' + (0.16 * strength).toFixed(3) + ')';
+      ctx.strokeStyle = 'rgba(250, 250, 250, ' + (0.28 * strength).toFixed(3) + ')';
       ctx.lineWidth = 1;
       ctx.fillRect(-19, -3.5, 12, 7);
       ctx.strokeRect(-19, -3.5, 12, 7);
       ctx.fillRect(7, -3.5, 12, 7);
       ctx.strokeRect(7, -3.5, 12, 7);
 
-      ctx.fillStyle = 'rgba(17, 19, 23, ' + (0.9 * strength).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(17, 18, 20, ' + (0.9 * strength).toFixed(3) + ')';
       ctx.fillRect(-4.5, -5.5, 9, 11);
       ctx.strokeRect(-4.5, -5.5, 9, 11);
 
@@ -660,7 +660,7 @@
       ctx.save();
       ctx.translate(d.x * width, d.y * height);
       ctx.rotate(d.rot);
-      ctx.fillStyle = 'rgba(166, 161, 152, ' + (0.28 * strength).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(166, 171, 182, ' + (0.28 * strength).toFixed(3) + ')';
       ctx.fillRect(-d.r, -d.r * 0.65, d.r * 2, d.r * 1.3);
       ctx.restore();
     }
@@ -674,7 +674,7 @@
     if (strength <= 0.01) return;
 
     ctx.save();
-    // Subtle mineral dust washes (never garish neon)
+    // Subtle mineral dust washes (never garish purple-neon)
     for (let i = 0; i < nebulaClouds.length; i++) {
       const c = nebulaClouds[i];
       const ox = reducedMotion ? 0 : Math.sin(elapsed * 0.14 + c.phase) * 22;
@@ -684,8 +684,8 @@
       const rad = Math.max(width, height) * c.rx;
 
       const grad = ctx.createRadialGradient(cx, cy, rad * 0.05, cx, cy, rad);
-      grad.addColorStop(0, 'rgba(' + c.color + ', ' + (0.085 * strength).toFixed(3) + ')');
-      grad.addColorStop(0.55, 'rgba(' + c.color + ', ' + (0.03 * strength).toFixed(3) + ')');
+      grad.addColorStop(0, 'rgba(' + c.color + ', ' + (0.045 * strength).toFixed(3) + ')');
+      grad.addColorStop(0.55, 'rgba(' + c.color + ', ' + (0.016 * strength).toFixed(3) + ')');
       grad.addColorStop(1, 'rgba(' + c.color + ', 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -694,7 +694,7 @@
     }
 
     // Understated astronomical constellation segments
-    ctx.strokeStyle = 'rgba(242, 237, 228, ' + (0.16 * strength).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(250, 250, 250, ' + (0.14 * strength).toFixed(3) + ')';
     ctx.lineWidth = 1;
     for (let i = 0; i < constellations.length; i++) {
       const pts = constellations[i];
@@ -708,7 +708,7 @@
       ctx.stroke();
 
       // Anchor nodes
-      ctx.fillStyle = 'rgba(212, 175, 106, ' + (0.62 * strength).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(245, 183, 0, ' + (0.58 * strength).toFixed(3) + ')';
       for (let j = 0; j < pts.length; j++) {
         ctx.beginPath();
         ctx.arc(pts[j][0] * width, pts[j][1] * height, 2.0, 0, Math.PI * 2);
@@ -751,8 +751,8 @@
       const rad = 18 + pulse * 28;
 
       const glow = ctx.createRadialGradient(px, py, 1, px, py, rad);
-      glow.addColorStop(0, 'rgba(242, 237, 228, ' + (0.75 * strength).toFixed(3) + ')');
-      glow.addColorStop(0.28, 'rgba(' + p.color + ', ' + (0.3 * pulse * strength).toFixed(3) + ')');
+      glow.addColorStop(0, 'rgba(250, 250, 250, ' + (0.72 * strength).toFixed(3) + ')');
+      glow.addColorStop(0.28, 'rgba(' + p.color + ', ' + (0.28 * pulse * strength).toFixed(3) + ')');
       glow.addColorStop(1, 'rgba(' + p.color + ', 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
@@ -797,9 +797,9 @@
         const alpha = Math.sin(c.progress * Math.PI) * strength;
 
         const tailGrad = ctx.createLinearGradient(headX, headY, tailX, tailY);
-        tailGrad.addColorStop(0, 'rgba(242, 237, 228, ' + (0.85 * alpha).toFixed(3) + ')');
-        tailGrad.addColorStop(0.42, 'rgba(212, 175, 106, ' + (0.38 * alpha).toFixed(3) + ')');
-        tailGrad.addColorStop(1, 'rgba(212, 175, 106, 0)');
+        tailGrad.addColorStop(0, 'rgba(250, 250, 250, ' + (0.85 * alpha).toFixed(3) + ')');
+        tailGrad.addColorStop(0.42, 'rgba(245, 183, 0, ' + (0.36 * alpha).toFixed(3) + ')');
+        tailGrad.addColorStop(1, 'rgba(245, 183, 0, 0)');
         ctx.strokeStyle = tailGrad;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -816,18 +816,18 @@
     if (strength <= 0.01) return;
 
     ctx.save();
-    // Burnished champagne-gold astrolabe eclipse halo
+    // Aviation-amber astrolabe eclipse halo over matte graphite
     const cx = width * 0.56;
     const cy = height * 0.46;
     const baseR = Math.min(width, height) * 0.32;
     const pulse = reducedMotion ? 1 : 0.97 + 0.03 * Math.sin(elapsed * 1.4);
 
     const halo = ctx.createRadialGradient(cx, cy, baseR * 0.16, cx, cy, baseR * 1.65 * pulse);
-    halo.addColorStop(0, 'rgba(9, 10, 12, ' + (0.94 * strength).toFixed(3) + ')');
-    halo.addColorStop(0.28, 'rgba(212, 175, 106, ' + (0.28 * strength).toFixed(3) + ')');
-    halo.addColorStop(0.52, 'rgba(217, 119, 66, ' + (0.12 * strength).toFixed(3) + ')');
-    halo.addColorStop(0.78, 'rgba(93, 169, 199, ' + (0.05 * strength).toFixed(3) + ')');
-    halo.addColorStop(1, 'rgba(9, 10, 12, 0)');
+    halo.addColorStop(0, 'rgba(17, 18, 20, ' + (0.94 * strength).toFixed(3) + ')');
+    halo.addColorStop(0.28, 'rgba(245, 183, 0, ' + (0.2 * strength).toFixed(3) + ')');
+    halo.addColorStop(0.52, 'rgba(217, 119, 66, ' + (0.09 * strength).toFixed(3) + ')');
+    halo.addColorStop(0.78, 'rgba(56, 189, 248, ' + (0.04 * strength).toFixed(3) + ')');
+    halo.addColorStop(1, 'rgba(17, 18, 20, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
     ctx.arc(cx, cy, baseR * 1.65 * pulse, 0, Math.PI * 2);
@@ -838,13 +838,13 @@
     ctx.translate(cx, cy);
     ctx.rotate(-0.32 + (reducedMotion ? 0 : elapsed * 0.025));
 
-    ctx.strokeStyle = 'rgba(212, 175, 106, ' + (0.48 * strength).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(245, 183, 0, ' + (0.44 * strength).toFixed(3) + ')';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.ellipse(0, 0, baseR * 1.15, baseR * 0.28, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(242, 237, 228, ' + (0.24 * strength).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(250, 250, 250, ' + (0.22 * strength).toFixed(3) + ')';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.ellipse(0, 0, baseR * 1.34, baseR * 0.34, 0, 0, Math.PI * 2);
@@ -852,7 +852,7 @@
 
     // Calibrated bezel ticks around inner eclipse ring
     ctx.rotate(-elapsed * 0.035);
-    ctx.strokeStyle = 'rgba(212, 175, 106, ' + (0.36 * strength).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(245, 183, 0, ' + (0.34 * strength).toFixed(3) + ')';
     for (let i = 0; i < 36; i++) {
       const a = (i * Math.PI * 2) / 36;
       const r0 = baseR * 0.56;
@@ -877,9 +877,9 @@
       const wx = ws.x * width;
       const wy = ws.y * height;
       const streakGrad = ctx.createLinearGradient(wx, wy - ws.len, wx, wy);
-      const col = ws.isGold ? '212, 175, 106' : '242, 237, 228';
+      const col = ws.isGold ? '245, 183, 0' : '250, 250, 250';
       streakGrad.addColorStop(0, 'rgba(' + col + ', 0)');
-      streakGrad.addColorStop(1, 'rgba(' + col + ', ' + (0.36 * strength).toFixed(3) + ')');
+      streakGrad.addColorStop(1, 'rgba(' + col + ', ' + (0.34 * strength).toFixed(3) + ')');
 
       ctx.strokeStyle = streakGrad;
       ctx.lineWidth = ws.width;
@@ -889,7 +889,7 @@
       ctx.stroke();
     }
 
-    // Shimmering champagne gold stardust
+    // Shimmering aviation-amber stardust
     for (let i = 0; i < apogeeStardust.length; i++) {
       const sd = apogeeStardust[i];
       if (!reducedMotion) {
@@ -897,7 +897,7 @@
         if (sd.y > 1.03) sd.y = -0.03;
       }
       const twinkle = reducedMotion ? 0.75 : 0.4 + 0.6 * Math.sin(elapsed * 2.6 + sd.phase);
-      ctx.fillStyle = 'rgba(212, 175, 106, ' + (0.55 * twinkle * strength).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(245, 183, 0, ' + (0.5 * twinkle * strength).toFixed(3) + ')';
       ctx.beginPath();
       ctx.arc(sd.x * width, sd.y * height, sd.r, 0, Math.PI * 2);
       ctx.fill();
@@ -1023,8 +1023,8 @@
     if (warpState.tier === 'miss') {
       const alpha = Math.sin(p * Math.PI) * 0.42;
       const vig = ctx.createRadialGradient(cx, cy, maxDim * 0.14, cx, cy, maxDim * 0.75);
-      vig.addColorStop(0, 'rgba(9, 10, 12, 0)');
-      vig.addColorStop(1, 'rgba(4, 5, 8, ' + alpha.toFixed(3) + ')');
+      vig.addColorStop(0, 'rgba(17, 18, 20, 0)');
+      vig.addColorStop(1, 'rgba(11, 12, 14, ' + alpha.toFixed(3) + ')');
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, width, height);
     } else if (warpState.tier === 'plankton') {
@@ -1033,7 +1033,7 @@
         if (gp <= 0 || gp >= 1) continue;
         const ry = height * (0.22 + gp * 0.68);
         const alpha = Math.sin(gp * Math.PI) * 0.24;
-        ctx.strokeStyle = 'rgba(139, 145, 154, ' + alpha.toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(166, 171, 182, ' + alpha.toFixed(3) + ')';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.ellipse(cx, ry, width * (0.28 + i * 0.1), 24, 0, 0, Math.PI);
@@ -1076,8 +1076,8 @@
     } else if (warpState.tier === 'rare') {
       const alpha = Math.sin(p * Math.PI) * 0.16;
       const bloom = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxDim * 0.55);
-      bloom.addColorStop(0, 'rgba(93, 169, 199, ' + alpha.toFixed(3) + ')');
-      bloom.addColorStop(1, 'rgba(93, 169, 199, 0)');
+      bloom.addColorStop(0, 'rgba(56, 189, 248, ' + alpha.toFixed(3) + ')');
+      bloom.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = bloom;
       ctx.fillRect(0, 0, width, height);
     } else if (warpState.tier === 'deep_cut') {
@@ -1100,7 +1100,7 @@
       ctx.stroke();
 
       ctx.rotate(-t * 1.45);
-      ctx.strokeStyle = 'rgba(242, 237, 228, ' + (alpha * 0.55).toFixed(3) + ')';
+      ctx.strokeStyle = 'rgba(250, 250, 250, ' + (alpha * 0.55).toFixed(3) + ')';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2);
@@ -1111,31 +1111,31 @@
         // 0.2s inward gravitational pull
         const impP = clamp(t / 0.2, 0, 1);
         const pullR = lerp(maxDim * 0.36, 18, impP);
-        ctx.strokeStyle = 'rgba(212, 175, 106, ' + (0.62 * impP).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(245, 183, 0, ' + (0.62 * impP).toFixed(3) + ')';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(cx, cy, pullR, 0, Math.PI * 2);
         ctx.stroke();
       } else {
-        // Full-screen champagne-gold eclipse shockwave decaying smoothly over remaining 1.6s
+        // Full-screen aviation-amber eclipse shockwave decaying smoothly over remaining 1.6s
         const jp = warpState.eclipse;
         const waveR = 24 + (1 - Math.pow(1 - jp, 2.2)) * maxDim * 0.85;
         const alpha = Math.pow(1 - jp, 1.3);
 
         const corona = ctx.createRadialGradient(cx, cy, waveR * 0.15, cx, cy, waveR * 1.15);
-        corona.addColorStop(0, 'rgba(212, 175, 106, ' + (0.22 * alpha).toFixed(3) + ')');
-        corona.addColorStop(0.6, 'rgba(212, 175, 106, ' + (0.09 * alpha).toFixed(3) + ')');
-        corona.addColorStop(1, 'rgba(212, 175, 106, 0)');
+        corona.addColorStop(0, 'rgba(245, 183, 0, ' + (0.22 * alpha).toFixed(3) + ')');
+        corona.addColorStop(0.6, 'rgba(245, 183, 0, ' + (0.09 * alpha).toFixed(3) + ')');
+        corona.addColorStop(1, 'rgba(245, 183, 0, 0)');
         ctx.fillStyle = corona;
         ctx.fillRect(0, 0, width, height);
 
-        ctx.strokeStyle = 'rgba(212, 175, 106, ' + (0.75 * alpha).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(245, 183, 0, ' + (0.75 * alpha).toFixed(3) + ')';
         ctx.lineWidth = 2.8 * alpha + 0.6;
         ctx.beginPath();
         ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(242, 237, 228, ' + (0.55 * alpha).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(250, 250, 250, ' + (0.55 * alpha).toFixed(3) + ')';
         ctx.lineWidth = 1.2 * alpha + 0.4;
         ctx.beginPath();
         ctx.arc(cx, cy, waveR * 0.72, 0, Math.PI * 2);
@@ -1220,7 +1220,7 @@
       shockwaves.push({
         x: cx,
         y: cy,
-        color: '#F2EDE4',
+        color: '#FAFAFA',
         life: 0.5,
         maxLife: 0.5,
         maxRadius: 140
@@ -1237,7 +1237,7 @@
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         size: 1.5 + Math.random() * 2.5,
-        color: i % 5 === 0 ? '#F2EDE4' : color,
+        color: i % 5 === 0 ? '#FAFAFA' : color,
         life: 0.6 + Math.random() * 0.45,
         maxLife: 1.05,
         isStar: i % 4 === 0

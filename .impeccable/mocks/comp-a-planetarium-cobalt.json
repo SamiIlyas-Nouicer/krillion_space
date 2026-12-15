@@ -1,0 +1,8 @@
+{
+  "id": "comp-a-planetarium-cobalt",
+  "name": "Planetarium Cobalt",
+  "direction": "Color-Drenched Mid-Century Zeiss Planetarium",
+  "image": ".impeccable/mocks/comp-a-planetarium-cobalt.jpg",
+  "approved": false,
+  "palette": ["#12275A", "#0A1738", "#F7F8FA", "#D8F246", "#F2543B", "#D4AF6A"]
+}

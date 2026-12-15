@@ -6,7 +6,7 @@ Instead of rewarding the obvious answer, **APOGEE** challenges you to escape the
 
 ## What Makes APOGEE Better Than Classic Rarity Trivia
 
-- **Retro-Futuristic Orbital Telemetry Aesthetic:** Matte obsidian-plum panels, warm ivory/brass hairlines, star-chart grid overlays, and an upward-climbing Light-Year (`LY`) altitude gauge.
+- **Flight Board Noir Solari Console (`DESIGN.md`):** Unified matte anodized graphite (`#161719` / `#1C1E22`) departure board partitioned by `1px` machined seams (`#2B2E35`), `Schibsted Grotesk` + tabular `Fira Code` split-flap tiles, aviation amber (`#F5B700`), runway emerald (`#10B981`), analog Co-Pilot gauge dial, and a 6-column Orbital Pack departure schedule.
 - **5-Zone Living Cosmic Canvas (`js/ui/ocean-canvas.js`):** Real-time 60fps ascent from **Launch Pad** (`0–1,000 LY`) → **Low Orbit** (`1,000–2,500 LY`) → **Nebula Drift** (`2,500–4,000 LY`) → **Deep Void** (`4,000–6,000 LY`) → **The Apogee** (`6,000+ LY`) with tier starburst particle effects.
 - **60 Curated Prompts & 2,185 Tiered Answers (`js/data/prompts-part1.js`, `prompts-part2.js`):** Across 8 categories with all 6 rarity tiers, witty custom `Decoy Signal` roasts, `Signal Scan` clues, and letter constraints.
 - **Smart Fuzzy & Constraint Matcher (`js/engine/matcher.js`):** Diacritic normalization, article stripping, singular/plural matching, curated aliases, Levenshtein typo forgiveness (`Accepted as...`), and starting-letter validation.
@@ -36,9 +36,11 @@ Then open `http://localhost:8765/` in your browser.
 ## Architecture
 
 ```text
-├── index.html                  # Semantic UI shell, 6 views, modals, depth/altitude rail
+├── PRODUCT.md                  # Durable product scope, capabilities, and constraints
+├── DESIGN.md                   # Normative Flight Board Noir tokens & component spec
+├── index.html                  # Unified Solari departure console, 6 views, modals
 ├── start-server.ps1            # Zero-dependency PowerShell HttpListener static server
-├── css/styles.css              # Retro-futuristic orbital telemetry design system
+├── css/styles.css              # Flight Board Noir 1px-seamed console design system
 └── js/
     ├── data/
     │   ├── prompts-part1.js    # 30 prompts (Geography, Nature, Science, History)

@@ -1,0 +1,8 @@
+{
+  "id": "comp-b-solar-almanac",
+  "name": "Solar Almanac",
+  "direction": "Daylight Swiss-Japanese Risograph Tabletop Folio",
+  "image": ".impeccable/mocks/comp-b-solar-almanac.jpg",
+  "approved": false,
+  "palette": ["#F2EFE9", "#11211E", "#D9381E", "#1C4ED8", "#E5A00D"]
+}

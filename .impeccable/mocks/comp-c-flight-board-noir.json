@@ -1,0 +1,8 @@
+{
+  "id": "comp-c-flight-board-noir",
+  "name": "Flight Board Noir",
+  "direction": "Mechanical Solari Split-Flap Terminal & Braun Hardware",
+  "image": ".impeccable/mocks/comp-c-flight-board-noir.jpg",
+  "approved": true,
+  "palette": ["#161719", "#202226", "#FAFAFA", "#F5B700", "#10B981"]
+}

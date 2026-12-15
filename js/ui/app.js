@@ -26,6 +26,15 @@
     krillion: 'SINGULARITY JUMP'
   };
 
+  const PACK_SCHEDULE_META = {
+    all: { code: 'GCX-01', status: 'ON TIME', statusClass: 'status-emerald' },
+    geography: { code: 'ATL-09', status: 'BOARDING', statusClass: 'status-amber' },
+    nature: { code: 'BIO-14', status: 'ON TIME', statusClass: 'status-emerald' },
+    science: { code: 'QNT-44', status: 'STANDBY', statusClass: 'status-muted' },
+    popculture: { code: 'CUL-88', status: 'ON TIME', statusClass: 'status-emerald' },
+    food: { code: 'ARC-07', status: 'BOARDING', statusClass: 'status-amber' }
+  };
+
   const REVEAL_ANIM_CLASSES = [
     'reveal-anim-miss',
     'reveal-anim-plankton',
@@ -50,6 +59,7 @@
   // Timer / animation handles (always cleaned up on transitions)
   let previewIntervalId = null;
   let guessIntervalId = null;
+  let resetClockIntervalId = null;
   let autoAdvanceTimeoutId = null;
   let revealRollRafId = null;
   let patTimeoutId = null;
@@ -164,6 +174,70 @@
   function formatMeters(meters) {
     const n = Math.round(Number(meters) || 0);
     return n.toLocaleString() + ' LY';
+  }
+
+  function renderHudDepthFlaps(el, meters) {
+    if (!el) return;
+    const n = Math.max(0, Math.round(Number(meters) || 0));
+    const digits = String(n).padStart(4, '0');
+    if (el.getAttribute('data-flap-depth') === digits) return;
+    el.setAttribute('data-flap-depth', digits);
+
+    let html = '';
+    for (let i = 0; i < digits.length; i++) {
+      html += '<span class="flap-char">' + escapeHtml(digits.charAt(i)) + '</span>';
+    }
+    html += '<span class="flap-unit mono">LY</span>';
+    el.innerHTML = html;
+    el.setAttribute('aria-label', n.toLocaleString() + ' LY');
+  }
+
+  function renderFlapWord(el, text, variantClass) {
+    if (!el) return;
+    const str = String(text == null ? '' : text);
+    const variant = variantClass ? ' ' + String(variantClass).trim() : '';
+    const cacheKey = str + '|' + variant;
+    if (el.getAttribute('data-flap-value') === cacheKey) return;
+    el.setAttribute('data-flap-value', cacheKey);
+
+    let html = '';
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charAt(i);
+      if (ch === ':') {
+        html += '<span class="flap-sep" aria-hidden="true">:</span>';
+      } else {
+        html += '<span class="flap-char' + variant + '">' + escapeHtml(ch) + '</span>';
+      }
+    }
+    el.innerHTML = html;
+  }
+
+  function updateResetClock() {
+    const clockEl = $('flap-clock-tiles');
+    if (!clockEl) return;
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+    const diffSeconds = Math.max(0, Math.floor((nextMidnight.getTime() - now.getTime()) / 1000));
+    const hh = String(Math.floor(diffSeconds / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((diffSeconds % 3600) / 60)).padStart(2, '0');
+    const ss = String(diffSeconds % 60).padStart(2, '0');
+    renderFlapWord(clockEl, hh + ':' + mm + ':' + ss);
+  }
+
+  function startResetClock() {
+    if (resetClockIntervalId !== null) {
+      clearInterval(resetClockIntervalId);
+      resetClockIntervalId = null;
+    }
+    updateResetClock();
+    resetClockIntervalId = setInterval(updateResetClock, 1000);
+  }
+
+  function stopResetClock() {
+    if (resetClockIntervalId !== null) {
+      clearInterval(resetClockIntervalId);
+      resetClockIntervalId = null;
+    }
   }
 
   function formatDateDisplay(dateKey, offsetDays) {
@@ -342,14 +416,14 @@
     const depthEl = $('hud-depth');
 
     if (streakEl) {
-      streakEl.innerHTML = icon('streak') + ' ' + (state.stats.currentStreak || 0);
+      streakEl.innerHTML = icon('streak') + ' <span>' + (state.stats.currentStreak || 0) + '</span>';
     }
     if (depthEl) {
       const shownDepth =
         typeof activeDepth === 'number'
           ? activeDepth
           : state.stats.bestDepth || 0;
-      depthEl.textContent = formatMeters(shownDepth);
+      renderHudDepthFlaps(depthEl, shownDepth);
     }
   }
 
@@ -411,6 +485,11 @@
       views[i].classList.toggle('active', views[i].id === 'view-' + target);
     }
 
+    const depthRail = $('depth-rail');
+    if (depthRail) {
+      depthRail.classList.toggle('hidden', target === 'dive');
+    }
+
     if (target === 'dive') {
       if (global.ApogeeFlight && typeof global.ApogeeFlight.resume === 'function') {
         global.ApogeeFlight.resume();
@@ -425,12 +504,13 @@
 
     const canvas = getCanvas();
     const state = getStorage().load();
+    const bestDepth = (state && state.stats && state.stats.bestDepth) || 0;
 
     if (target === 'home') {
       if (canvas && typeof canvas.setTargetDepth === 'function') {
-        canvas.setTargetDepth(150);
+        canvas.setTargetDepth(bestDepth);
       }
-      updateDepthRail(150, state);
+      updateDepthRail(bestDepth, state);
       updateHeaderHUD(state);
       renderHomeView(state);
     } else if (target === 'puffer') {
@@ -444,9 +524,17 @@
         puffer.openLobby();
       }
     } else if (target === 'buddies') {
+      if (canvas && typeof canvas.setTargetDepth === 'function') {
+        canvas.setTargetDepth(bestDepth);
+      }
+      updateDepthRail(bestDepth, state);
       updateHeaderHUD(state);
       renderBuddiesView(state);
     } else if (target === 'stats') {
+      if (canvas && typeof canvas.setTargetDepth === 'function') {
+        canvas.setTargetDepth(bestDepth);
+      }
+      updateDepthRail(bestDepth, state);
       updateHeaderHUD(state);
       renderStatsView(state);
     }
@@ -494,6 +582,18 @@
     if (btnViewDailyLog) {
       btnViewDailyLog.classList.toggle('hidden', !completedToday);
     }
+
+    const flapStatusEl = $('flap-status-tiles');
+    if (flapStatusEl) {
+      if (completedToday) {
+        renderFlapWord(flapStatusEl, 'DONE', 'flap-amber');
+        flapStatusEl.setAttribute('aria-label', 'Dispatch Status: Done');
+      } else {
+        renderFlapWord(flapStatusEl, 'READY', 'flap-emerald');
+        flapStatusEl.setAttribute('aria-label', 'Dispatch Status: Ready');
+      }
+    }
+    updateResetClock();
 
     // Buddy Companion Bar
     const buddy = getEquippedBuddy(state);
@@ -548,26 +648,21 @@
     grid.innerHTML = packs
       .map(function (pack, idx) {
         const allowed = new Set(pack.categories || []);
-        const count = allPrompts.filter((p) => p && allowed.has(p.category)).length;
+        const matchingPrompts = allPrompts.filter((p) => p && allowed.has(p.category));
         const catCount = (pack.categories || []).length;
-        const packIndex = pack.icon || String(idx + 1).padStart(2, '0');
+        const meta = PACK_SCHEDULE_META[pack.id] || {
+          code: 'SEC-' + String(idx + 1).padStart(2, '0'),
+          status: 'ON TIME',
+          statusClass: 'status-emerald'
+        };
         return (
           '<button type="button" class="pack-card" data-pack-id="' + escapeHtml(pack.id) + '">' +
-          '  <div>' +
-          '    <div class="pack-card-top">' +
-          '      <div style="display:inline-flex;align-items:center;gap:10px;">' +
-          '        <span class="pack-icon" aria-hidden="true">' + icon(pack.iconKey) + '</span>' +
-          '        <span class="pack-index mono" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.14em;">' + escapeHtml(packIndex) + '</span>' +
-          '      </div>' +
-          '      <span class="pack-badge">7 SECTORS</span>' +
-          '    </div>' +
-          '    <h3 class="pack-title">' + escapeHtml(pack.title) + '</h3>' +
-          '    <p class="pack-desc">' + escapeHtml(pack.subtitle) + '</p>' +
-          '  </div>' +
-          '  <div class="pack-meta">' +
-          '    <span>' + catCount + (catCount === 1 ? ' Category' : ' Categories') + '</span>' +
-          '    <span class="mono" style="display:inline-flex;align-items:center;gap:6px;">' + count + ' Prompts ' + icon('arrowRight') + '</span>' +
-          '  </div>' +
+          '  <span class="schedule-status ' + meta.statusClass + '"><span class="status-led" aria-hidden="true"></span><span>' + escapeHtml(meta.status) + '</span></span>' +
+          '  <span class="flap-tag mono">' + escapeHtml(meta.code) + '</span>' +
+          '  <div class="pack-dest">' + icon(pack.iconKey) + '<div><strong class="pack-title">' + escapeHtml(pack.title) + '</strong><p class="pack-desc">' + escapeHtml(pack.subtitle) + '</p></div></div>' +
+          '  <span class="schedule-metric mono">' + catCount + (catCount === 1 ? ' CAT' : ' CATS') + '</span>' +
+          '  <span class="schedule-metric mono">' + matchingPrompts.length + ' PROMPTS</span>' +
+          '  <span class="schedule-action mono">LAUNCH ' + icon('arrowRight') + '</span>' +
           '</button>'
         );
       })
@@ -1558,15 +1653,15 @@
           '    <div class="buddy-avatar" data-buddy-voice="' + escapeHtml(b.id) + '" title="Click to ping ' + escapeHtml(b.name) + '">' +
           (b.svg ? sizeSvgForSlot(b.svg, 44) : sizeSvgForSlot(icon('copilots'), 44)) +
           '    </div>' +
-          '    <div>' +
-          '      <span class="eyebrow" style="color:' + escapeHtml(b.color || 'var(--accent-gold)') + ';">' + escapeHtml(b.rarity || 'Co-Pilot') + '</span>' +
-          '      <h3 class="pack-title">' + escapeHtml(b.name) + '</h3>' +
-          '      <p class="pack-desc">' + escapeHtml(b.species) + '</p>' +
+          '    <div style="min-width:0;">' +
+          '      <span class="pill" style="color:' + escapeHtml(b.color || 'var(--accent-amber)') + ';border-color:var(--seam-strong);background:var(--bg-recessed);margin-bottom:4px;">' + escapeHtml(b.rarity || 'Co-Pilot') + '</span>' +
+          '      <h3 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:var(--text-primary);line-height:1.2;">' + escapeHtml(b.name) + '</h3>' +
+          '      <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">' + escapeHtml(b.species) + '</p>' +
           '    </div>' +
           '  </div>' +
           '  <p class="buddy-perk">' + escapeHtml(b.unlockText || '') + '</p>' +
-          '  <div class="pack-meta">' +
-          '    <span>' + (isUnlocked ? 'Ping avatar' : 'Milestone required') + '</span>' +
+          '  <div class="mono" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--seam);font-size:0.74rem;color:var(--text-muted);">' +
+          '    <span>' + (isUnlocked ? 'PING AVATAR' : 'MILESTONE REQUIRED') + '</span>' +
           actionHtml +
           '  </div>' +
           '</article>'
@@ -1601,7 +1696,7 @@
         .map(function (k) {
           return (
             '<div class="kpi-card">' +
-            '  <div class="kpi-label" style="display:inline-flex;align-items:center;gap:6px;">' + icon(k.iconKey) + ' <span>' + escapeHtml(k.label) + '</span></div>' +
+            '  <div class="kpi-label">' + icon(k.iconKey) + ' <span>' + escapeHtml(k.label) + '</span></div>' +
             '  <div class="kpi-value">' + escapeHtml(k.value) + '</div>' +
             '</div>'
           );
@@ -1639,11 +1734,9 @@
       const wins = stats.pufferWins || 0;
       const winRate = matches > 0 ? Math.round((wins / matches) * 100) : 0;
       pufferCardEl.innerHTML =
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;">' +
-        '  <div class="log-stat-chip"><span class="metric-label">DUEL RATING</span><strong class="mono">' + (stats.pufferElo || 1200) + '</strong></div>' +
-        '  <div class="log-stat-chip"><span class="metric-label">VICTORIES</span><strong class="mono">' + wins + ' / ' + matches + '</strong></div>' +
-        '  <div class="log-stat-chip"><span class="metric-label">WIN RATE</span><strong class="mono">' + winRate + '%</strong></div>' +
-        '</div>';
+        '<div class="log-stat-chip"><span class="metric-label">DUEL RATING</span><strong class="mono">' + (stats.pufferElo || 1200) + '</strong></div>' +
+        '<div class="log-stat-chip"><span class="metric-label">VICTORIES</span><strong class="mono">' + wins + ' / ' + matches + '</strong></div>' +
+        '<div class="log-stat-chip"><span class="metric-label">WIN RATE</span><strong class="mono">' + winRate + '%</strong></div>';
     }
 
     if (archiveGridEl) {
@@ -1665,12 +1758,12 @@
         '  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
         '    <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">' + escapeHtml(dateKey) + '</span>' +
         (completed
-          ? '    <span style="color:var(--accent-mint);display:inline-flex;" title="Completed">' + icon('check') + '</span>'
+          ? '    <span style="color:var(--accent-emerald);display:inline-flex;" title="Completed">' + icon('check') + '</span>'
           : '    <span style="color:var(--text-muted);display:inline-flex;" title="Uncharted">' + icon('scan') + '</span>') +
         '  </div>' +
         '  <strong style="font-size:0.92rem;">' + escapeHtml(label) + '</strong>' +
         (completed
-          ? '  <div class="mono" style="display:inline-flex;align-items:center;gap:5px;color:var(--accent-gold);font-weight:700;">' + icon('altitude') + ' ' + formatMeters(record.totalDepth) + '</div>' +
+          ? '  <div class="mono" style="display:inline-flex;align-items:center;gap:5px;color:var(--accent-amber);font-weight:700;">' + icon('altitude') + ' ' + formatMeters(record.totalDepth) + '</div>' +
             '  <button type="button" class="btn btn-secondary btn-sm" data-archive-view="' + escapeHtml(dateKey) + '">View Flight Recorder</button>'
           : '  <div style="font-size:0.82rem;color:var(--text-secondary);">Uncharted</div>' +
             '  <button type="button" class="btn btn-primary btn-sm" data-archive-play="' + escapeHtml(dateKey) + '">Launch Day ' + icon('arrowRight') + '</button>') +
@@ -1733,10 +1826,10 @@
           '<div class="buddy-card equipped">' +
           '  <div class="buddy-card-top">' +
           '    <div class="buddy-avatar">' + (b.svg ? sizeSvgForSlot(b.svg, 44) : sizeSvgForSlot(icon('copilots'), 44)) + '</div>' +
-          '    <div>' +
-          '      <span class="eyebrow" style="color:' + escapeHtml(b.color || 'var(--accent-gold)') + ';">' + escapeHtml(b.rarity || 'Unlocked') + '</span>' +
-          '      <h3 class="pack-title">' + escapeHtml(b.name) + ' • ' + escapeHtml(b.species) + '</h3>' +
-          '      <p class="pack-desc">' + escapeHtml(b.unlockText || '') + '</p>' +
+          '    <div style="min-width:0;">' +
+          '      <span class="pill" style="color:' + escapeHtml(b.color || 'var(--accent-amber)') + ';border-color:var(--seam-strong);background:var(--bg-recessed);margin-bottom:4px;">' + escapeHtml(b.rarity || 'Unlocked') + '</span>' +
+          '      <h3 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:var(--text-primary);line-height:1.2;">' + escapeHtml(b.name) + ' • ' + escapeHtml(b.species) + '</h3>' +
+          '      <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:3px;">' + escapeHtml(b.unlockText || '') + '</p>' +
           '    </div>' +
           '  </div>' +
           '</div>'
@@ -2156,6 +2249,7 @@
     const state = storage.load();
     applySettings(state.settings);
 
+    const bestDepth = (state && state.stats && state.stats.bestDepth) || 0;
     const canvas = getCanvas();
     const canvasEl = $('ocean-canvas');
     if (canvas && typeof canvas.init === 'function') {
@@ -2164,7 +2258,7 @@
         canvas.setBuddy(getEquippedBuddy(state));
       }
       if (typeof canvas.setTargetDepth === 'function') {
-        canvas.setTargetDepth(150);
+        canvas.setTargetDepth(bestDepth);
       }
     }
 
@@ -2191,12 +2285,27 @@
     }
 
     wireEvents();
+    startResetClock();
     updateHeaderHUD(state);
-    updateDepthRail(150, state);
+    updateDepthRail(bestDepth, state);
     renderHomeView(state);
   }
 
+  function handleBeforeUnload() {
+    stopResetClock();
+    clearDiveTimers();
+    if (patTimeoutId !== null) {
+      clearTimeout(patTimeoutId);
+      patTimeoutId = null;
+    }
+    if (resetConfirmTimeoutId !== null) {
+      clearTimeout(resetConfirmTimeoutId);
+      resetConfirmTimeoutId = null;
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', init);
+  global.addEventListener('beforeunload', handleBeforeUnload);
 
   global.KrillionApp = {
     init: init,

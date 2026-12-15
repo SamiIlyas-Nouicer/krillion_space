@@ -1,8 +1,9 @@
 /**
- * APOGEE — Panoramic Spacecraft Trajectory Canvas Engine
- * Renders a 60fps matte archival orbital trajectory chart from 0 LY to 7,000 LY
- * with a handcrafted vector aerospace interceptor, persistent tier-coded
- * milestone nodes, typing telemetry sparks, and 7 per-rarity flight animations.
+ * APOGEE — Panoramic Spacecraft Trajectory Canvas Engine (Flight Board Noir)
+ * Renders a 60fps recessed Solari orbital vector chart from 0 LY to 7,000 LY
+ * with a calibrated hairline grid, machined degree calibration strips, crisp 1px
+ * white/titanium orbital curve, signal-white & aviation-amber interceptor craft,
+ * persistent tier-coded milestone nodes, and 7 per-rarity flight animations.
  */
 (function (global) {
   'use strict';
@@ -10,21 +11,21 @@
   const MAX_TRACK_DEPTH = 7000;
 
   const TIER_COLORS = {
-    miss: '#6C6963',
-    plankton: '#8B919A',
+    miss: '#6E7482',
+    plankton: '#A6ABB6',
     too_clever: '#D97742',
     schooler: '#E6482E',
-    rare: '#5DA9C7',
+    rare: '#38BDF8',
     deep_cut: '#A882D6',
-    krillion: '#D4AF6A'
+    krillion: '#F5B700'
   };
 
   const ZONES = [
     { min: 0, max: 1000, color: '#D97742', rgb: '217, 119, 66' },
-    { min: 1000, max: 2500, color: '#5DA9C7', rgb: '93, 169, 199' },
+    { min: 1000, max: 2500, color: '#38BDF8', rgb: '56, 189, 248' },
     { min: 2500, max: 4000, color: '#A882D6', rgb: '168, 130, 214' },
     { min: 4000, max: 6000, color: '#E6482E', rgb: '230, 72, 46' },
-    { min: 6000, max: 12000, color: '#D4AF6A', rgb: '212, 175, 106' }
+    { min: 6000, max: 12000, color: '#F5B700', rgb: '245, 183, 0' }
   ];
 
   const SCALE_TICKS = [
@@ -144,19 +145,19 @@
 
   /**
    * Computes a point along the panoramic orbital trajectory arc.
-   * Spans from left (7%, 0 LY) along a gentle upward S-arc to right (93%, 7,000 LY).
+   * Spans from left (9%, 0 LY) along a smooth orbital vector curve to right (91%, 7,000 LY).
    */
   function getTrackPoint(depth) {
     const u = clamp((Number(depth) || 0) / MAX_TRACK_DEPTH, 0, 1.03);
-    const x0 = width * 0.07;
-    const x1 = width * 0.93;
+    const x0 = width * 0.09;
+    const x1 = width * 0.91;
     const x = lerp(x0, x1, u);
 
-    const yBottom = height * 0.72;
-    const yTop = height * 0.24;
-    const climb = 0.52 * u + 0.48 * (0.5 - 0.5 * Math.cos(Math.PI * clamp(u, 0, 1)));
-    const arcLift = Math.sin(Math.PI * clamp(u, 0, 1)) * (height * 0.045);
-    const y = lerp(yBottom, yTop, climb) - arcLift;
+    const yStart = height * 0.55;
+    const yEnd = height * 0.73;
+    const baseY = lerp(yStart, yEnd, u);
+    const arcLift = Math.sin(Math.PI * Math.pow(clamp(u, 0, 1.03), 0.85)) * (height * 0.22);
+    const y = baseY - arcLift;
 
     return { x: x, y: y, u: u };
   }
@@ -172,7 +173,7 @@
 
   function seedStars() {
     stars.length = 0;
-    const tints = ['242, 237, 228', '212, 175, 106', '175, 206, 222', '196, 191, 182'];
+    const tints = ['250, 250, 250', '245, 183, 0', '56, 189, 248', '166, 171, 182'];
     for (let i = 0; i < 84; i++) {
       const layer = i % 3; // 0 = far, 1 = mid, 2 = near
       stars.push({
@@ -253,7 +254,7 @@
         r: 1.1 + Math.random() * 1.1,
         life: 0.36 + Math.random() * 0.2,
         maxLife: 0.56,
-        color: '#D4AF6A'
+        color: '#F5B700'
       });
     }
   }
@@ -273,7 +274,7 @@
         spin: (Math.random() - 0.5) * 10,
         life: 0.55 + Math.random() * 0.25,
         maxLife: 0.8,
-        color: i % 4 === 0 ? '#F2EDE4' : '#D97742'
+        color: i % 4 === 0 ? '#FAFAFA' : '#D97742'
       });
     }
   }
@@ -293,7 +294,7 @@
         spin: (Math.random() - 0.5) * 8,
         life: 0.6 + Math.random() * 0.25,
         maxLife: 0.85,
-        color: i % 3 === 0 ? '#F2EDE4' : '#A882D6'
+        color: i % 3 === 0 ? '#FAFAFA' : '#A882D6'
       });
     }
   }
@@ -310,7 +311,7 @@
         dist: dist,
         startDist: dist,
         r: 1.2 + Math.random() * 1.4,
-        color: i % 3 === 0 ? '#F2EDE4' : '#D4AF6A'
+        color: i % 3 === 0 ? '#FAFAFA' : '#F5B700'
       });
     }
   }
@@ -328,17 +329,22 @@
         size: 2.5 + Math.random() * 3.5,
         life: 0.7 + Math.random() * 0.45,
         maxLife: 1.15,
-        color: i % 3 === 0 ? '#F2EDE4' : '#D4AF6A'
+        color: i % 3 === 0 ? '#FAFAFA' : '#F5B700'
       });
     }
   }
 
   function drawBackdrop() {
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#090A0C');
-    bgGrad.addColorStop(1, '#0D0F14');
-    ctx.fillStyle = bgGrad;
+    // Deep recessed matte #0E0F11 Solari orbital vector bay
+    ctx.fillStyle = '#0E0F11';
     ctx.fillRect(0, 0, width, height);
+
+    // Subtle recessed top slot inner shadow
+    const topShadow = ctx.createLinearGradient(0, 0, 0, 18);
+    topShadow.addColorStop(0, 'rgba(0, 0, 0, 0.36)');
+    topShadow.addColorStop(1, 'rgba(14, 15, 17, 0)');
+    ctx.fillStyle = topShadow;
+    ctx.fillRect(0, 0, width, 18);
 
     // Subtle zone horizon accent based on current ship depth
     const zone = getZoneForDepth(shipDepth);
@@ -349,21 +355,80 @@
       10,
       pt.x,
       height * 0.95,
-      Math.max(width * 0.45, 220)
+      Math.max(width * 0.4, 200)
     );
-    horizon.addColorStop(0, 'rgba(' + zone.rgb + ', 0.12)');
-    horizon.addColorStop(0.55, 'rgba(' + zone.rgb + ', 0.04)');
-    horizon.addColorStop(1, 'rgba(9, 10, 12, 0)');
+    horizon.addColorStop(0, 'rgba(' + zone.rgb + ', 0.06)');
+    horizon.addColorStop(0.55, 'rgba(' + zone.rgb + ', 0.02)');
+    horizon.addColorStop(1, 'rgba(14, 15, 17, 0)');
     ctx.fillStyle = horizon;
     ctx.fillRect(0, 0, width, height);
 
-    // Crisp hairline archival observatory frame lines
-    ctx.strokeStyle = 'rgba(242, 237, 228, 0.04)';
+    // Calibrated hairline coordinate grid (rgba(250, 250, 250, 0.045))
+    ctx.save();
+    ctx.strokeStyle = 'rgba(250, 250, 250, 0.045)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(width * 0.05, height - 22);
-    ctx.lineTo(width * 0.95, height - 22);
+
+    const trackLeft = width * 0.09;
+    const trackRight = width * 0.91;
+    const gridStepX = (trackRight - trackLeft) / 16;
+    for (let gx = trackLeft - gridStepX * 2; gx <= width; gx += gridStepX) {
+      if (gx < 4 || gx > width - 4) continue;
+      const sx = Math.round(gx) + 0.5;
+      ctx.moveTo(sx, 10);
+      ctx.lineTo(sx, height - 22);
+    }
+
+    const gridTop = 18;
+    const gridBottom = height - 24;
+    const hRows = 5;
+    for (let r = 0; r <= hRows; r++) {
+      const sy = Math.round(lerp(gridTop, gridBottom, r / hRows)) + 0.5;
+      ctx.moveTo(0, sy);
+      ctx.lineTo(width, sy);
+    }
     ctx.stroke();
+
+    // Top & bottom machined degree calibration tick strips along the edges
+    const stripLeft = width * 0.02;
+    const stripRight = width * 0.98;
+    const tickCount = 96;
+
+    // Top machined rule + descending ticks
+    ctx.strokeStyle = 'rgba(250, 250, 250, 0.06)';
+    ctx.beginPath();
+    ctx.moveTo(stripLeft, 0.5);
+    ctx.lineTo(stripRight, 0.5);
+    ctx.stroke();
+
+    for (let i = 0; i <= tickCount; i++) {
+      const tx = Math.round(lerp(stripLeft, stripRight, i / tickCount)) + 0.5;
+      const isMajor = i % 6 === 0;
+      ctx.strokeStyle = isMajor ? 'rgba(250, 250, 250, 0.28)' : 'rgba(250, 250, 250, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(tx, 1);
+      ctx.lineTo(tx, isMajor ? 9 : 5);
+      ctx.stroke();
+    }
+
+    // Bottom datum baseline + ascending ticks
+    const baseY = Math.round(height - 22) + 0.5;
+    ctx.strokeStyle = 'rgba(250, 250, 250, 0.12)';
+    ctx.beginPath();
+    ctx.moveTo(stripLeft, baseY);
+    ctx.lineTo(stripRight, baseY);
+    ctx.stroke();
+
+    for (let i = 0; i <= tickCount; i++) {
+      const tx = Math.round(lerp(stripLeft, stripRight, i / tickCount)) + 0.5;
+      const isMajor = i % 6 === 0;
+      ctx.strokeStyle = isMajor ? 'rgba(250, 250, 250, 0.26)' : 'rgba(250, 250, 250, 0.11)';
+      ctx.beginPath();
+      ctx.moveTo(tx, baseY);
+      ctx.lineTo(tx, baseY - (isMajor ? 5 : 3));
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawParallaxStars(dt, speedMult, streakFactor, streakColor) {
@@ -380,7 +445,7 @@
       const sx = s.x * width;
       const sy = s.y * height;
       const tw = reducedMotion ? 0.78 : 0.55 + 0.45 * Math.sin(elapsed * s.twinkle + s.phase);
-      const alpha = 0.25 + 0.62 * tw;
+      const alpha = 0.16 + 0.46 * tw;
 
       if (streakFactor > 0.05 && !reducedMotion) {
         const len = (8 + s.r * 18) * streakFactor;
@@ -406,33 +471,35 @@
 
   function drawScaleTicks() {
     ctx.save();
-    ctx.font = '500 10px "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
+    ctx.font = '500 10px "Fira Code", "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
 
+    const baseY = Math.round(height - 22) + 0.5;
     for (let i = 0; i < SCALE_TICKS.length; i++) {
       const tick = SCALE_TICKS[i];
       const pt = getTrackPoint(tick.depth);
+      const tx = Math.round(pt.x) + 0.5;
       const passed = shipDepth >= tick.depth - 10;
 
       // Subtle vertical coordinate hairline up to the track
-      ctx.strokeStyle = passed ? 'rgba(212, 175, 106, 0.14)' : 'rgba(108, 105, 99, 0.14)';
+      ctx.strokeStyle = passed ? 'rgba(245, 183, 0, 0.16)' : 'rgba(250, 250, 250, 0.06)';
       ctx.lineWidth = 1;
       ctx.setLineDash([2, 4]);
       ctx.beginPath();
-      ctx.moveTo(pt.x, pt.y + 4);
-      ctx.lineTo(pt.x, height - 22);
+      ctx.moveTo(tx, pt.y + 4);
+      ctx.lineTo(tx, baseY);
       ctx.stroke();
       ctx.setLineDash([]);
 
       // Bottom scale notch
-      ctx.strokeStyle = passed ? 'rgba(212, 175, 106, 0.5)' : 'rgba(108, 105, 99, 0.45)';
+      ctx.strokeStyle = passed ? 'rgba(245, 183, 0, 0.72)' : 'rgba(250, 250, 250, 0.34)';
       ctx.beginPath();
-      ctx.moveTo(pt.x, height - 22);
-      ctx.lineTo(pt.x, height - 17);
+      ctx.moveTo(tx, baseY - 6);
+      ctx.lineTo(tx, baseY + 5);
       ctx.stroke();
 
-      ctx.fillStyle = passed ? '#9A958C' : '#6C6963';
+      ctx.fillStyle = passed ? '#FAFAFA' : '#6E7482';
       ctx.fillText(tick.label, pt.x, height - 4);
     }
     ctx.restore();
@@ -440,10 +507,10 @@
 
   function drawTrajectoryTrack() {
     ctx.save();
-    const steps = 64;
+    const steps = 72;
 
-    // Base full 1px hairline orbital arc from 0 LY to 7,000 LY
-    ctx.strokeStyle = 'rgba(242, 237, 228, 0.14)';
+    // Base crisp 1px white/titanium orbital trajectory curve from 0 LY to 7,000 LY
+    ctx.strokeStyle = 'rgba(250, 250, 250, 0.38)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i <= steps; i++) {
@@ -454,7 +521,7 @@
     }
     ctx.stroke();
 
-    // Connecting glowing ribbon from 0 LY up to current shipDepth
+    // Connecting orbital vector ribbon from 0 LY up to current shipDepth
     const activeSteps = Math.max(2, Math.ceil((clamp(shipDepth, 0, MAX_TRACK_DEPTH * 1.03) / MAX_TRACK_DEPTH) * steps));
     const endDepth = Math.max(0, shipDepth);
     if (endDepth > 1) {
@@ -463,13 +530,13 @@
       const zone = getZoneForDepth(endDepth);
 
       const ribbonGrad = ctx.createLinearGradient(originPt.x, originPt.y, tipPt.x, tipPt.y);
-      ribbonGrad.addColorStop(0, 'rgba(212, 175, 106, 0.25)');
-      ribbonGrad.addColorStop(0.6, 'rgba(212, 175, 106, 0.6)');
-      ribbonGrad.addColorStop(1, hexToRgba(zone.color, 0.85));
+      ribbonGrad.addColorStop(0, 'rgba(250, 250, 250, 0.55)');
+      ribbonGrad.addColorStop(0.6, 'rgba(245, 183, 0, 0.85)');
+      ribbonGrad.addColorStop(1, hexToRgba(zone.color, 0.95));
 
-      // Soft outer ribbon glow
-      ctx.strokeStyle = hexToRgba(zone.color, 0.18);
-      ctx.lineWidth = 4.5;
+      // Restrained halo behind flown track
+      ctx.strokeStyle = hexToRgba(zone.color, 0.16);
+      ctx.lineWidth = 3.2;
       ctx.lineCap = 'round';
       ctx.beginPath();
       for (let i = 0; i <= activeSteps; i++) {
@@ -480,17 +547,17 @@
       }
       ctx.stroke();
 
-      // Crisp inner ribbon core
+      // Crisp 1.25px inner vector line
       ctx.strokeStyle = ribbonGrad;
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.25;
       ctx.stroke();
     }
 
     // Origin 0 LY anchor pip
     const startPt = getTrackPoint(0);
-    ctx.fillStyle = 'rgba(212, 175, 106, 0.55)';
+    ctx.fillStyle = '#F5B700';
     ctx.beginPath();
-    ctx.arc(startPt.x, startPt.y, 2.3, 0, Math.PI * 2);
+    ctx.arc(startPt.x, startPt.y, 2.2, 0, Math.PI * 2);
     ctx.fill();
 
     // Persistent color-coded milestone nodes
@@ -512,7 +579,7 @@
       ctx.arc(mp.x, mp.y, 3.1, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#F2EDE4';
+      ctx.fillStyle = '#FAFAFA';
       ctx.beginPath();
       ctx.arc(mp.x, mp.y, 1.15, 0, Math.PI * 2);
       ctx.fill();
@@ -522,8 +589,8 @@
   }
 
   /**
-   * Draws the handcrafted archival-ivory & burnished-gold vector aerospace interceptor
-   * at (x, y) oriented along angle, with dynamic thruster exhaust.
+   * Draws the crisp signal-white (#FAFAFA) & aviation-amber (#F5B700) vector
+   * aerospace interceptor at (x, y) oriented along angle, with dynamic thruster exhaust.
    */
   function drawSpacecraft(x, y, angle, opts) {
     const o = opts || {};
@@ -531,8 +598,8 @@
     const scaleX = o.scaleX !== undefined ? o.scaleX : 1;
     const scaleY = o.scaleY !== undefined ? o.scaleY : 1;
     const flameLen = o.flameLen !== undefined ? o.flameLen : 11;
-    const flameColor = o.flameColor || '#D4AF6A';
-    const flameCore = o.flameCore || '#FFF3D1';
+    const flameColor = o.flameColor || '#F5B700';
+    const flameCore = o.flameCore || '#FAFAFA';
     const isGhost = Boolean(o.isGhost);
 
     ctx.save();
@@ -562,7 +629,7 @@
         ctx.fill();
 
         // Inner hot core
-        ctx.fillStyle = hexToRgba(flameCore, 0.9);
+        ctx.fillStyle = hexToRgba(flameCore, 0.92);
         ctx.beginPath();
         ctx.moveTo(-12.5, ty - 1.1);
         ctx.lineTo(-13 - len * 0.48, ty);
@@ -572,9 +639,9 @@
       }
     }
 
-    // Swept delta wings
-    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.25)' : '#DCD5C8';
-    ctx.strokeStyle = isGhost ? '#D97742' : '#D4AF6A';
+    // Swept delta wings (titanium / signal-white with aviation-amber accents)
+    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.25)' : '#D8DCE3';
+    ctx.strokeStyle = isGhost ? '#D97742' : '#FAFAFA';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(6, 0);
@@ -588,8 +655,8 @@
     ctx.fill();
     ctx.stroke();
 
-    // Gold wing trim accents
-    ctx.strokeStyle = isGhost ? 'rgba(217, 119, 66, 0.85)' : '#D4AF6A';
+    // Aviation-amber wing trim accents
+    ctx.strokeStyle = isGhost ? 'rgba(217, 119, 66, 0.85)' : '#F5B700';
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.moveTo(1, -3.5);
@@ -599,17 +666,17 @@
     ctx.stroke();
 
     // Twin rear thruster bells
-    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.45)' : '#3E424A';
-    ctx.strokeStyle = isGhost ? '#D97742' : '#8B919A';
+    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.45)' : '#1E2126';
+    ctx.strokeStyle = isGhost ? '#D97742' : '#A6ABB6';
     ctx.lineWidth = 0.85;
     ctx.fillRect(-13.2, -5.2, 3.2, 3.2);
     ctx.strokeRect(-13.2, -5.2, 3.2, 3.2);
     ctx.fillRect(-13.2, 2.0, 3.2, 3.2);
     ctx.strokeRect(-13.2, 2.0, 3.2, 3.2);
 
-    // Sleek needle-nose fuselage
-    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.32)' : '#F2EDE4';
-    ctx.strokeStyle = isGhost ? '#D97742' : '#D4AF6A';
+    // Sleek signal-white needle-nose fuselage
+    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.32)' : '#FAFAFA';
+    ctx.strokeStyle = isGhost ? '#D97742' : '#A6ABB6';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(20, 0);
@@ -622,21 +689,24 @@
     ctx.fill();
     ctx.stroke();
 
-    // Cockpit canopy (#5DA9C7 glint)
-    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.65)' : '#5DA9C7';
+    // Cockpit canopy (#38BDF8 glint)
+    ctx.fillStyle = isGhost ? 'rgba(217, 119, 66, 0.65)' : '#111214';
+    ctx.strokeStyle = isGhost ? '#D97742' : '#38BDF8';
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
     ctx.ellipse(6.5, 0, 4.8, 1.85, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
     if (!isGhost) {
-      ctx.fillStyle = 'rgba(242, 237, 228, 0.82)';
+      ctx.fillStyle = 'rgba(250, 250, 250, 0.85)';
       ctx.beginPath();
-      ctx.ellipse(7.5, -0.55, 2.1, 0.6, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(7.5, -0.55, 2.0, 0.55, -0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Burnished gold dorsal spine line
-      ctx.strokeStyle = '#D4AF6A';
-      ctx.lineWidth = 1;
+      // Aviation-amber dorsal spine line
+      ctx.strokeStyle = '#F5B700';
+      ctx.lineWidth = 1.15;
       ctx.beginPath();
       ctx.moveTo(-9, 0);
       ctx.lineTo(1.2, 0);
@@ -688,7 +758,7 @@
     ctx.stroke();
 
     // Rotating hexagonal iris
-    ctx.strokeStyle = '#F2EDE4';
+    ctx.strokeStyle = '#FAFAFA';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
@@ -776,7 +846,7 @@
       p.y += p.vy * dt;
       p.r += 11 * dt;
       const alpha = (p.life / p.maxLife) * 0.5;
-      ctx.fillStyle = hexToRgba('#6C6963', alpha);
+      ctx.fillStyle = hexToRgba('#6E7482', alpha);
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
@@ -902,8 +972,8 @@
     let shipScaleY = 1;
     let shipAlpha = 1;
     let flameLen = 11;
-    let flameColor = '#D4AF6A';
-    let flameCore = '#FFF3D1';
+    let flameColor = '#F5B700';
+    let flameCore = '#FAFAFA';
     let hoverOffset = 0;
 
     // Flight state machine choreography
@@ -922,8 +992,8 @@
         jitterX = Math.sin(t * 48) * 1.4 * stallBell;
         jitterY = Math.cos(t * 39) * 1.2 * stallBell;
         flameLen = lerp(10, 2, stallBell);
-        flameColor = '#6C6963';
-        flameCore = '#9A958C';
+        flameColor = '#6E7482';
+        flameCore = '#A6ABB6';
         starSpeedMult = 0.45;
 
         const pt = getTrackPoint(renderDepth);
@@ -947,7 +1017,7 @@
             rEnd: 28,
             alpha: 0.55,
             lineWidth: 1.2,
-            color: '#6C6963',
+            color: '#6E7482',
             dashed: true,
             life: 0.35,
             maxLife: 0.35
@@ -960,8 +1030,8 @@
         shipDepth = renderDepth;
         pitchOffset = -0.04 * Math.sin(p * Math.PI);
         flameLen = 14 + 4 * Math.sin(p * Math.PI);
-        flameColor = '#8B919A';
-        flameCore = '#F2EDE4';
+        flameColor = '#A6ABB6';
+        flameCore = '#FAFAFA';
         starSpeedMult = 1.4;
 
         const pt = getTrackPoint(renderDepth);
@@ -974,7 +1044,7 @@
             rEnd: 24,
             alpha: 0.52,
             lineWidth: 1.3,
-            color: '#8B919A',
+            color: '#A6ABB6',
             ellipseY: 0.9,
             angle: ang,
             life: 0.45,
@@ -990,7 +1060,7 @@
             size: 2.2 + Math.random() * 2.5,
             rot: Math.random() * Math.PI * 2,
             spin: (Math.random() - 0.5) * 6,
-            color: Math.random() > 0.5 ? '#8B919A' : '#6C6963',
+            color: Math.random() > 0.5 ? '#A6ABB6' : '#6E7482',
             life: 0.55,
             maxLife: 0.55
           });
@@ -1002,7 +1072,7 @@
         shipDepth = renderDepth;
         flameLen = 15;
         flameColor = '#D97742';
-        flameCore = '#F2EDE4';
+        flameCore = '#FAFAFA';
         starSpeedMult = 2.0;
 
         const decoyTargetDepth = Math.min(MAX_TRACK_DEPTH, anim.fromDepth + 900);
@@ -1049,7 +1119,7 @@
             rEnd: 28,
             alpha: 0.65,
             lineWidth: 1.4,
-            color: '#F2EDE4',
+            color: '#FAFAFA',
             ellipseY: 0.95,
             angle: ang,
             life: 0.42,
@@ -1063,7 +1133,7 @@
         const rearX = pt.x - Math.cos(ang) * 11;
         const rearY = pt.y - Math.sin(ang) * 11;
         contrails.push(
-          { x: rearX + wingNx, y: rearY + wingNy, r: 1.6, alpha: 0.55, color: '#F2EDE4', life: 0.48, maxLife: 0.48 },
+          { x: rearX + wingNx, y: rearY + wingNy, r: 1.6, alpha: 0.55, color: '#FAFAFA', life: 0.48, maxLife: 0.48 },
           { x: rearX - wingNx, y: rearY - wingNy, r: 1.6, alpha: 0.55, color: '#E6482E', life: 0.48, maxLife: 0.48 }
         );
       } else if (anim.tier === 'rare') {
@@ -1072,11 +1142,11 @@
         renderDepth = lerp(anim.fromDepth, anim.toDepth, glideP);
         shipDepth = renderDepth;
         flameLen = 24 + 8 * Math.sin(p * Math.PI);
-        flameColor = '#5DA9C7';
-        flameCore = '#E9F8FF';
+        flameColor = '#38BDF8';
+        flameCore = '#E0F4FF';
         starSpeedMult = 5.4;
         streakFactor = 1.6 * Math.sin(p * Math.PI);
-        streakColor = 'rgba(175, 224, 245, 0.72)';
+        streakColor = 'rgba(56, 189, 248, 0.72)';
 
         const pt = getTrackPoint(renderDepth);
         const ang = getTrackAngle(renderDepth);
@@ -1088,7 +1158,7 @@
             rEnd: 30,
             alpha: 0.6,
             lineWidth: 1.4,
-            color: '#5DA9C7',
+            color: '#38BDF8',
             ellipseY: 0.9,
             angle: ang,
             life: 0.45,
@@ -1103,8 +1173,8 @@
         const rearY = pt.y - Math.sin(ang) * 13;
         const wave = Math.sin(t * 26) * 7.5;
         contrails.push(
-          { x: rearX + perpX * wave, y: rearY + perpY * wave, r: 1.8, alpha: 0.78, color: '#5DA9C7', life: 0.52, maxLife: 0.52 },
-          { x: rearX - perpX * wave, y: rearY - perpY * wave, r: 1.5, alpha: 0.65, color: '#E9F8FF', life: 0.52, maxLife: 0.52 }
+          { x: rearX + perpX * wave, y: rearY + perpY * wave, r: 1.8, alpha: 0.78, color: '#38BDF8', life: 0.52, maxLife: 0.52 },
+          { x: rearX - perpX * wave, y: rearY - perpY * wave, r: 1.5, alpha: 0.65, color: '#E0F4FF', life: 0.52, maxLife: 0.52 }
         );
       } else if (anim.tier === 'deep_cut') {
         // PHASE-FOLD WARP: amethyst hexagonal portal ahead, ship stretches into violet ribbon, emerges at toDepth
@@ -1185,7 +1255,7 @@
                 rEnd: 92,
                 alpha: 0.95,
                 lineWidth: 2.6,
-                color: '#D4AF6A',
+                color: '#F5B700',
                 life: 0.85,
                 maxLife: 0.85
               },
@@ -1196,7 +1266,7 @@
                 rEnd: 58,
                 alpha: 0.9,
                 lineWidth: 1.6,
-                color: '#F2EDE4',
+                color: '#FAFAFA',
                 life: 0.6,
                 maxLife: 0.6
               }
@@ -1210,7 +1280,7 @@
                 len: 36 + Math.random() * 68,
                 w: 0.9 + Math.random() * 1.4,
                 alpha: 0.85,
-                color: k % 3 === 0 ? '#F2EDE4' : '#D4AF6A',
+                color: k % 3 === 0 ? '#FAFAFA' : '#F5B700',
                 life: 0.65 + Math.random() * 0.45,
                 maxLife: 1.1
               });
@@ -1222,13 +1292,13 @@
           shipScaleX = lerp(1.18, 1, jumpP);
           shipScaleY = lerp(0.92, 1, jumpP);
           flameLen = lerp(42, 14, jumpP);
-          flameColor = '#D4AF6A';
-          flameCore = '#FFF9E2';
+          flameColor = '#F5B700';
+          flameCore = '#FFF7D6';
           starSpeedMult = lerp(11.0, 1.4, jumpP);
           streakFactor = lerp(2.6, 0.2, jumpP);
-          streakColor = 'rgba(212, 175, 106, 0.82)';
+          streakColor = 'rgba(245, 183, 0, 0.82)';
 
-          // Blazing golden accretion-disk wake
+          // Blazing aviation-amber accretion-disk wake
           const pt = getTrackPoint(renderDepth);
           const ang = getTrackAngle(renderDepth);
           contrails.push({
@@ -1236,7 +1306,7 @@
             y: pt.y - Math.sin(ang) * 14,
             r: 2.8 * (1 - jumpP * 0.45),
             alpha: 0.85 * (1 - jumpP * 0.4),
-            color: Math.random() > 0.35 ? '#D4AF6A' : '#F2EDE4',
+            color: Math.random() > 0.35 ? '#F5B700' : '#FAFAFA',
             life: 0.58,
             maxLife: 0.58
           });
@@ -1250,7 +1320,7 @@
               rEnd: 46,
               alpha: 0.75,
               lineWidth: 1.4,
-              color: '#D4AF6A',
+              color: '#F5B700',
               life: 0.65,
               maxLife: 0.65
             });
@@ -1310,7 +1380,7 @@
             alpha: 0.65,
             flameLen: 22,
             flameColor: '#D97742',
-            flameCore: '#F2EDE4',
+            flameCore: '#FAFAFA',
             isGhost: true
           });
         } else if (t < 0.95) {
@@ -1357,7 +1427,7 @@
           ctx.moveTo(entryPt.x, entryPt.y);
           ctx.lineTo(exitPt.x, exitPt.y);
           ctx.stroke();
-          ctx.strokeStyle = hexToRgba('#F2EDE4', 0.85 * ribbonAlpha);
+          ctx.strokeStyle = hexToRgba('#FAFAFA', 0.85 * ribbonAlpha);
           ctx.lineWidth = 1.1;
           ctx.stroke();
           ctx.restore();
@@ -1383,7 +1453,7 @@
             ctx.arc(ex, ey, em.r, 0, Math.PI * 2);
             ctx.fill();
           }
-          ctx.strokeStyle = 'rgba(212, 175, 106, 0.7)';
+          ctx.strokeStyle = 'rgba(245, 183, 0, 0.7)';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.arc(launchPt.x, launchPt.y, lerp(34, 6, impP), 0, Math.PI * 2);
@@ -1397,13 +1467,13 @@
           ctx.save();
           ctx.translate(destPt.x, destPt.y);
           ctx.rotate(t * 1.4);
-          ctx.strokeStyle = hexToRgba('#D4AF6A', ringAlpha);
+          ctx.strokeStyle = hexToRgba('#F5B700', ringAlpha);
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.arc(0, 0, 24, 0, Math.PI * 2);
           ctx.stroke();
           ctx.rotate(-t * 2.6);
-          ctx.strokeStyle = hexToRgba('#F2EDE4', ringAlpha * 0.7);
+          ctx.strokeStyle = hexToRgba('#FAFAFA', ringAlpha * 0.7);
           ctx.setLineDash([4, 5]);
           ctx.beginPath();
           ctx.arc(0, 0, 16, 0, Math.PI * 2);
