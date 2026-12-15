@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08060f" />
+  <meta name="description" content="APOGEE — Escape the Common. Reach the Void. Score higher by transmitting rarer valid answers across 5 cosmic orbital zones." />
+  <title>APOGEE — Escape the Common. Reach the Void.</title>
+
+  <!-- Inline SVG Favicon (zero external request) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308060f'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='11' transform='rotate(-28 32 32)' fill='none' stroke='%23ff4d6d' stroke-width='3' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffb703' stroke-width='1.5' opacity='0.45'/%3E%3Cpath d='M32 10 L36.5 27.5 L54 32 L36.5 36.5 L32 54 L27.5 36.5 L10 32 L27.5 27.5 Z' fill='%23ffb703'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23faf5ed'/%3E%3C/svg%3E" />
+
+  <!-- Optional Google Fonts with clean offline geometric & monospace fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Full-viewport 60fps Cosmic Ascent Canvas -->
+  <canvas id="ocean-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed Altitude Rail (Left rail on desktop, compact HUD bar on mobile <= 768px) -->
+  <aside id="depth-rail" aria-label="Orbital Altitude Meter">
+    <div class="rail-header">
+      <span class="rail-label">ALTITUDE</span>
+      <strong id="rail-depth-value" class="mono">0 LY</strong>
+    </div>
+
+    <div class="rail-track" aria-hidden="true">
+      <div class="rail-markers">
+        <span data-depth="0 LY"></span>
+        <span data-depth="1000 LY"></span>
+        <span data-depth="2500 LY"></span>
+        <span data-depth="4000 LY"></span>
+        <span data-depth="6000 LY"></span>
+      </div>
+      <div id="rail-fill" class="rail-fill" style="height: 0%;"></div>
+      <div id="rail-buddy-badge" class="rail-buddy-badge" title="Assigned Cosmic Co-Pilot">🛰️</div>
+    </div>
+
+    <div class="rail-footer">
+      <span id="rail-zone-name" class="rail-zone-name">Launch Pad</span>
+    </div>
+  </aside>
+
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Sticky Top Header -->
+    <header id="app-header" class="app-header glass-surface">
+      <div class="header-inner">
+        <button id="brand-home-btn" class="brand-btn" type="button" aria-label="Return to Apogee Home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span class="brand-text-group">
+            <span class="brand-title">APOGEE</span>
+            <span class="brand-badge">ORBITAL TRIVIA</span>
+          </span>
+        </button>
+
+        <nav class="primary-nav" aria-label="Primary Navigation">
+          <button id="nav-home" class="nav-tab active" type="button" data-view="home">
+            <span class="nav-icon" aria-hidden="true">🚀</span>
+            <span class="nav-label">Launchpad</span>
+          </button>
+          <button id="nav-puffer" class="nav-tab" type="button" data-view="puffer">
+            <span class="nav-icon" aria-hidden="true">⚛️</span>
+            <span class="nav-label">Reactor Rush</span>
+          </button>
+          <button id="nav-buddies" class="nav-tab" type="button" data-view="buddies">
+            <span class="nav-icon" aria-hidden="true">🛸</span>
+            <span class="nav-label">Co-Pilots</span>
+          </button>
+          <button id="nav-stats" class="nav-tab" type="button" data-view="stats">
+            <span class="nav-icon" aria-hidden="true">📡</span>
+            <span class="nav-label">Telemetry</span>
+          </button>
+        </nav>
+
+        <div class="hud-pills">
+          <div id="hud-streak" class="hud-pill hud-pill-streak" title="Daily Mission Streak">🔥 0</div>
+          <div id="hud-depth" class="hud-pill hud-pill-depth mono" title="Current / Best Altitude">0 LY</div>
+          <button id="hud-how-btn" class="hud-icon-btn" type="button" aria-label="How to Play" title="Mission Briefing">?</button>
+          <button id="hud-settings-btn" class="hud-icon-btn" type="button" aria-label="Settings" title="Mission Control Settings">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Router Container -->
+    <main id="app-main" class="app-main">
+      <!-- 1. HOME / LAUNCHPAD VIEW -->
+      <section id="view-home" class="view active" aria-labelledby="home-hero-title">
+        <!-- Hero Daily Mission Card -->
+        <article id="daily-card" class="glass-card hero-daily-card">
+          <div class="daily-card-top">
+            <div class="daily-meta-row">
+              <span class="pill pill-cyan">DAILY MISSION</span>
+              <span id="daily-date-label" class="daily-date-label mono">Today</span>
+            </div>
+            <span id="daily-status-badge" class="pill pill-status">Ready for Launch</span>
+          </div>
+
+          <div class="daily-hero-body">
+            <div class="daily-copy">
+              <h1 id="home-hero-title" class="hero-title">Escape the Crowd's Gravity.</h1>
+              <p class="hero-subtitle">
+                Every prompt has many valid answers — obvious picks trap you in the Gravity Well, while rare deep-space cuts catapult you toward <strong>The Apogee</strong>.
+              </p>
+            </div>
+
+            <div class="daily-actions">
+              <button id="btn-start-daily" class="btn btn-primary btn-lg" type="button">
+                <span>Launch Daily Mission</span>
+                <span aria-hidden="true">↑</span>
+              </button>
+              <button id="btn-view-daily-log" class="btn btn-secondary btn-lg hidden" type="button">
+                <span>View Flight Recorder</span>
+              </button>
+              <button id="btn-open-archive" class="btn btn-ghost" type="button">
+                <span>7-Day Flight Log</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Assigned Co-Pilot Companion Bar -->
+        <section class="glass-card buddy-companion-bar" aria-label="Assigned Cosmic Co-Pilot">
+          <div class="buddy-bar-left">
+            <button id="btn-pat-buddy" class="buddy-avatar-btn" type="button" title="Ping Co-Pilot">
+              <span id="home-buddy-avatar" class="buddy-avatar-lg">🛰️</span>
+            </button>
+            <div class="buddy-bar-info">
+              <div class="buddy-name-row">
+                <span class="eyebrow">ASSIGNED CO-PILOT</span>
+                <h2 id="home-buddy-name" class="buddy-bar-name">Vesper-1</h2>
+              </div>
+              <p id="home-buddy-quote" class="buddy-quote">"Telemetry nominal. Plot a trajectory beyond the crowd."</p>
+            </div>
+          </div>
+          <div class="buddy-bar-actions">
+            <button id="btn-change-buddy" class="btn btn-secondary btn-sm" type="button">Switch Co-Pilot</button>
+          </div>
+        </section>
+
+        <!-- Orbital Packs & Pace -->
+        <section class="home-section" aria-labelledby="packs-heading">
+          <div class="section-header-row">
+            <div>
+              <h2 id="packs-heading" class="section-title">Orbital Packs &amp; Pace</h2>
+              <p class="section-subtitle">Calibrate your countdown tempo and launch into curated cosmic sectors.</p>
+            </div>
+
+            <div id="pace-selector" class="pace-selector" role="group" aria-label="Mission Pace">
+              <button class="pace-pill" type="button" data-pace="blitz">
+                <span class="pace-name">Blitz</span>
+                <span class="pace-time mono">15s</span>
+              </button>
+              <button class="pace-pill active" type="button" data-pace="standard">
+                <span class="pace-name">Standard</span>
+                <span class="pace-time mono">25s</span>
+              </button>
+              <button class="pace-pill" type="button" data-pace="zen">
+                <span class="pace-name">Zen</span>
+                <span class="pace-time mono">45s</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="pack-grid" class="pack-grid" aria-live="polite">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </section>
+
+        <!-- Reactor Rush Quick-Launch Card -->
+        <article class="glass-card puffer-launch-card">
+          <div class="puffer-launch-content">
+            <div class="puffer-launch-icon" aria-hidden="true">⚛️</div>
+            <div class="puffer-launch-copy">
+              <div class="puffer-launch-badges">
+                <span class="pill pill-amber">CONTAINMENT DUEL</span>
+                <span class="pill pill-elo mono">RATING <span id="home-puffer-elo">1000</span></span>
+              </div>
+              <h2 class="section-title">Reactor Rush</h2>
+              <p class="section-subtitle">
+                Take turns transmitting unique valid answers before the unstable plasma core goes critical. Track the used-answer ticker, bank Flux Points, and trigger Rarity Cooling to outlast your rival!
+              </p>
+            </div>
+          </div>
+          <button id="btn-go-puffer" class="btn btn-amber btn-lg" type="button">
+            Enter Reactor Bay →
+          </button>
+        </article>
+      </section>
+
+      <!-- 2. ACTIVE MISSION VIEW -->
+      <section id="view-dive" class="view" aria-label="Active Orbital Mission">
+        <!-- Top Mission HUD -->
+        <div class="dive-hud glass-surface">
+          <div class="dive-hud-left">
+            <span id="dive-mode-badge" class="pill pill-cyan">DAILY MISSION</span>
+            <span id="dive-progress-text" class="dive-progress-text mono">Sector 1 / 7</span>
+          </div>
+
+          <div id="dive-progress-dots" class="dive-progress-dots" aria-label="Sector Progress">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="dive-hud-right">
+            <div id="dive-score-pill" class="hud-pill mono">0 LY • 0 pts</div>
+            <button id="btn-quit-dive" class="btn btn-ghost btn-sm" type="button">Abort</button>
+          </div>
+        </div>
+
+        <!-- Active Stage Card -->
+        <article id="dive-stage" class="glass-card dive-stage-card">
+          <div class="stage-meta-row">
+            <div class="stage-badges">
+              <span id="dive-category-badge" class="pill pill-violet">Sector</span>
+              <span id="dive-constraint-pill" class="pill pill-constraint hidden">Constraint</span>
+            </div>
+
+            <div class="stage-controls-right">
+              <button id="btn-sonar-ping" class="btn btn-sonar" type="button" title="Reveal a subtle clue (disables Blind Flight badge)">
+                <span class="sonar-wave" aria-hidden="true">📡</span>
+                <span>Signal Scan</span>
+                <span id="sonar-count" class="sonar-count mono">2</span>
+              </button>
+
+              <div class="timer-ring-wrap" aria-label="Time Remaining">
+                <svg class="timer-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="timer-ring-bg" cx="50" cy="50" r="42" />
+                  <circle id="timer-ring-progress" class="timer-ring-progress" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="0" />
+                </svg>
+                <span id="timer-seconds" class="timer-seconds mono">25</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 id="dive-prompt-text" class="dive-prompt-text">Acquiring telemetry...</h2>
+
+          <!-- Signal Scan Reveal Box -->
+          <div id="dive-hint-box" class="dive-hint-box hidden" role="status" aria-live="polite">
+            <span class="hint-label">SIGNAL SCAN</span>
+            <p id="dive-hint-text" class="hint-text"></p>
+          </div>
+
+          <!-- 3-Second Preview Overlay -->
+          <div id="dive-preview-overlay" class="dive-preview-overlay hidden" aria-live="assertive">
+            <span class="preview-kicker">READ THE TELEMETRY</span>
+            <div id="preview-countdown" class="preview-countdown mono">3</div>
+            <span class="preview-sub">Comms unlock in a moment...</span>
+          </div>
+
+          <!-- Answer Input Form -->
+          <form id="dive-input-form" class="dive-input-form" autocomplete="off">
+            <label for="dive-answer-input" class="sr-only">Transmit your answer</label>
+            <div class="dive-input-row">
+              <input
+                id="dive-answer-input"
+                class="dive-input"
+                type="text"
+                placeholder="Transmit an obscure valid answer..."
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="90"
+              />
+              <button id="btn-submit-answer" class="btn btn-primary btn-submit" type="submit">
+                Launch Answer
+              </button>
+            </div>
+            <p id="dive-input-feedback" class="dive-input-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <!-- Altitude Boost Reveal Card (hidden during guessing) -->
+        <article id="dive-reveal-card" class="glass-card dive-reveal-card hidden" aria-live="polite">
+          <div class="reveal-header">
+            <div class="reveal-tier-wrap">
+              <span id="reveal-tier-badge" class="tier-badge tier-krillion">SINGULARITY</span>
+              <h3 id="reveal-answer-text" class="reveal-answer-title">Answer</h3>
+              <p id="reveal-correction-note" class="reveal-correction-note hidden"></p>
+            </div>
+
+            <div class="reveal-deltas">
+              <div class="delta-box">
+                <span class="delta-label">ALTITUDE BOOST</span>
+                <strong id="reveal-depth-delta" class="delta-value mono">+0 LY</strong>
+              </div>
+              <div class="delta-box">
+                <span class="delta-label">POINTS</span>
+                <strong id="reveal-points-delta" class="delta-value mono">+0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Decoy Intercepted Banner -->
+          <div id="reveal-roast-box" class="reveal-roast-box hidden">
+            <span class="roast-tag">DECOY INTERCEPTED</span>
+            <p id="reveal-roast-text" class="roast-text"></p>
+          </div>
+
+          <!-- Co-Pilot Reaction Bubble -->
+          <div class="reveal-buddy-bubble">
+            <span id="reveal-buddy-avatar" class="reveal-buddy-avatar">🛰️</span>
+            <p id="reveal-buddy-quote" class="reveal-buddy-quote"></p>
+          </div>
+
+          <div class="reveal-actions">
+            <button id="btn-next-prompt" class="btn btn-primary btn-lg" type="button">
+              Next Sector →
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. FLIGHT RECORDER / SUMMARY VIEW -->
+      <section id="view-log" class="view" aria-label="Mission Flight Recorder">
+        <!-- Mission Complete Header -->
+        <article class="glass-card log-hero-card">
+          <div class="log-header-badges">
+            <span id="log-mode-label" class="pill pill-cyan">DAILY MISSION COMPLETE</span>
+            <span id="log-rank-badge" class="pill pill-gold">Void Navigator</span>
+            <span id="log-pure-badge" class="pill pill-pure hidden">✦ BLIND FLIGHT (No Scans)</span>
+          </div>
+
+          <div class="log-hero-metrics">
+            <div class="log-metric-main">
+              <span class="metric-label">PEAK ALTITUDE REACHED</span>
+              <strong id="log-total-depth" class="metric-hero-value mono">0 LY</strong>
+            </div>
+            <div class="log-metric-sub">
+              <div class="log-stat-chip">
+                <span class="metric-label">SCORE</span>
+                <strong id="log-total-points" class="mono">0 pts</strong>
+              </div>
+              <div class="log-stat-chip">
+                <span class="metric-label">MISSION RATING</span>
+                <strong id="log-percentile-text">Top 10%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="log-action-bar">
+            <button id="btn-copy-share" class="btn btn-primary" type="button">Share Telemetry Card</button>
+            <button id="btn-play-again-pack" class="btn btn-secondary" type="button">Launch Again</button>
+            <button id="btn-log-home" class="btn btn-ghost" type="button">Return to Launchpad</button>
+          </div>
+        </article>
+
+        <!-- Per-Sector Flight Recorder Breakdown -->
+        <section class="glass-card log-prompts-card" aria-labelledby="log-prompts-heading">
+          <h2 id="log-prompts-heading" class="section-title">Flight Recorder</h2>
+          <div id="log-prompt-list" class="log-prompt-list">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- Interactive Sector Answer Distribution Explorer -->
+        <section class="glass-card trench-explorer-card" aria-labelledby="trench-heading">
+          <div class="trench-header">
+            <div>
+              <h2 id="trench-heading" class="section-title">Scan the Sector — Crowd Answer Distribution</h2>
+              <p class="section-subtitle">Inspect every accepted answer across all cosmic rarity tiers for each prompt.</p>
+            </div>
+          </div>
+          <div id="trench-tabs" class="trench-tabs" role="tablist" aria-label="Prompt Sector Tabs">
+            <!-- Populated dynamically -->
+          </div>
+          <div id="trench-answers-body" class="trench-answers-body" role="tabpanel">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </section>
+
+      <!-- 4. REACTOR RUSH VIEW -->
+      <section id="view-puffer" class="view" aria-label="Reactor Rush Arena">
+        <!-- Managed entirely by window.KrillionPuffer -->
+        <div id="puffer-root" class="puffer-root"></div>
+      </section>
+
+      <!-- 5. COSMIC CO-PILOTS VIEW -->
+      <section id="view-buddies" class="view" aria-labelledby="buddies-heading">
+        <div class="glass-card view-banner-card">
+          <div>
+            <span class="eyebrow">FLIGHT DECK ROSTER</span>
+            <h1 id="buddies-heading" class="section-title">Cosmic Co-Pilots</h1>
+            <p class="section-subtitle">Unlock eccentric orbital companions through mission milestones and assign one to ride your altitude gauge.</p>
+          </div>
+          <div class="banner-stat-pill">
+            <span class="metric-label">CLEARED</span>
+            <strong id="buddies-unlocked-count" class="mono">1 / 8</strong>
+          </div>
+        </div>
+
+        <div id="buddies-grid" class="buddies-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- 6. TELEMETRY / STATS VIEW -->
+      <section id="view-stats" class="view" aria-labelledby="stats-heading">
+        <div class="glass-card view-banner-card">
+          <div>
+            <span class="eyebrow">MISSION CONTROL ARCHIVE</span>
+            <h1 id="stats-heading" class="section-title">Orbital Telemetry &amp; 7-Day Archive</h1>
+            <p class="section-subtitle">Lifetime launches, rarity tier mastery, Reactor Rush rating, and recent Daily Mission flight logs.</p>
+          </div>
+        </div>
+
+        <div id="stats-kpi-grid" class="stats-kpi-grid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="stats-two-col">
+          <section class="glass-card stats-panel" aria-labelledby="stats-tiers-heading">
+            <h2 id="stats-tiers-heading" class="section-title">Rarity Tier Breakdown</h2>
+            <div id="stats-tier-bars" class="stats-tier-bars">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <section class="glass-card stats-panel" aria-labelledby="stats-puffer-heading">
+            <h2 id="stats-puffer-heading" class="section-title">Reactor Rush Rating</h2>
+            <div id="stats-puffer-card" class="stats-puffer-card">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+        </div>
+
+        <section class="glass-card stats-panel" aria-labelledby="stats-archive-heading">
+          <h2 id="stats-archive-heading" class="section-title">7-Day Flight Log</h2>
+          <div id="stats-archive-grid" class="stats-archive-grid">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Backdrop & Dialogs -->
+  <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true">
+    <!-- How To Play / Mission Briefing Modal -->
+    <div id="modal-how-to-play" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-how-title">
+      <div class="modal-header">
+        <h2 id="modal-how-title" class="modal-title">Mission Briefing — APOGEE</h2>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body how-to-body">
+        <p class="how-intro">
+          You have a category prompt and a countdown clock. Transmit a <strong>valid answer</strong> — the rarer your pick, the higher you rocket past the crowd's gravity!
+        </p>
+
+        <div class="how-tiers-grid">
+          <div class="how-tier-row">
+            <span class="tier-badge tier-plankton">GRAVITY WELL</span>
+            <span>Obvious crowd pick. Barely clears the pad (10 pts / 100 LY).</span>
+          </div>
+          <div class="how-tier-row">
+            <span class="tier-badge tier-too-clever">DECOY SIGNAL</span>
+            <span>Famous trap or cheeky misdirection (15 pts / 150 LY).</span>
+          </div>
+          <div class="how-tier-row">
+            <span class="tier-badge tier-schooler">LOW ORBIT</span>
+            <span>Solid standard answer (30 pts / 300 LY).</span>
+          </div>
+          <div class="how-tier-row">
+            <span class="tier-badge tier-rare">DEEP SPACE</span>
+            <span>Sharp, uncommon knowledge (60 pts / 600 LY).</span>
+          </div>
+          <div class="how-tier-row">
+            <span class="tier-badge tier-deep-cut">NEBULA</span>
+            <span>Impressively obscure pick (85 pts / 850 LY).</span>
+          </div>
+          <div class="how-tier-row">
+            <span class="tier-badge tier-krillion">SINGULARITY</span>
+            <span>Ultra-rare cosmic legend (100 pts / 1,000 LY!).</span>
+          </div>
+        </div>
+
+        <ul class="how-tips-list">
+          <li><strong>Signal Scans:</strong> Spend a Signal Scan mid-prompt for a subtle clue. Complete a mission with zero scans to earn the <strong>Blind Flight</strong> badge!</li>
+          <li><strong>5 Cosmic Zones:</strong> Ascend from Launch Pad (0 LY) through Low Orbit, Nebula Drift, Deep Void, and past 6,000 LY into <strong>The Apogee</strong>.</li>
+          <li><strong>Reactor Rush:</strong> Outlast an AI rival in turn-based containment trivia — watch the used-answer ticker, bank Flux Points, and trigger Rarity Cooling before the unstable plasma core pops!</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" data-close-modal>Roger That, Launch</button>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-header">
+        <h2 id="modal-settings-title" class="modal-title">Mission Control Settings</h2>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body settings-list">
+        <label class="setting-row" for="setting-sound">
+          <span class="setting-info">
+            <strong>Sound Effects</strong>
+            <small>Synthesized telemetry chirps, booster ignitions, and tier chimes.</small>
+          </span>
+          <input id="setting-sound" class="toggle-input" type="checkbox" checked />
+        </label>
+
+        <label class="setting-row" for="setting-ambient">
+          <span class="setting-info">
+            <strong>Cosmic Ambience</strong>
+            <small>Subtle deep-space cabin hum during active missions.</small>
+          </span>
+          <input id="setting-ambient" class="toggle-input" type="checkbox" />
+        </label>
+
+        <label class="setting-row" for="setting-auto-advance">
+          <span class="setting-info">
+            <strong>Auto-Advance After Reveal</strong>
+            <small>Automatically proceed to the next sector after reveal.</small>
+          </span>
+          <input id="setting-auto-advance" class="toggle-input" type="checkbox" />
+        </label>
+
+        <label class="setting-row" for="setting-reduced-motion">
+          <span class="setting-info">
+            <strong>Reduced Motion</strong>
+            <small>Minimize starfield particles, bursts, and UI motion.</small>
+          </span>
+          <input id="setting-reduced-motion" class="toggle-input" type="checkbox" />
+        </label>
+
+        <div class="settings-danger-zone">
+          <div>
+            <strong>Reset Mission Data</strong>
+            <small>Clears saved streaks, co-pilots, and Reactor Rush rating.</small>
+          </div>
+          <button id="btn-reset-data" class="btn btn-danger btn-sm" type="button">Reset Data</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal>Done</button>
+      </div>
+    </div>
+
+    <!-- 7-Day Flight Log Modal -->
+    <div id="modal-archive" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-archive-title">
+      <div class="modal-header">
+        <h2 id="modal-archive-title" class="modal-title">7-Day Flight Log</h2>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Replay any missed Daily Mission from the past week.</p>
+        <div id="archive-modal-list" class="archive-modal-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal>Close</button>
+      </div>
+    </div>
+
+    <!-- Co-Pilot / Milestone Unlock Modal -->
+    <div id="modal-unlock" class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-unlock-title">
+      <div class="modal-header">
+        <h2 id="modal-unlock-title" class="modal-title">New Co-Pilot Cleared for Flight!</h2>
+        <button class="modal-close-btn" type="button" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="unlock-modal-list" class="unlock-modal-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" data-close-modal>Affirmative!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- EXACT Script Load Order -->
+  <script defer src="js/data/prompts-part1.js"></script>
+  <script defer src="js/data/prompts-part2.js"></script>
+  <script defer src="js/data/buddies.js"></script>
+  <script defer src="js/engine/matcher.js"></script>
+  <script defer src="js/engine/scoring.js"></script>
+  <script defer src="js/engine/storage.js"></script>
+  <script defer src="js/engine/audio.js"></script>
+  <script defer src="js/ui/ocean-canvas.js"></script>
+  <script defer src="js/ui/puffer-party.js"></script>
+  <script defer src="js/ui/app.js"></script>
+</body>
+</html>
