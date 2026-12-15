@@ -1298,6 +1298,93 @@ button {
 .progress-dot.tier-deep-cut { background: var(--tier-deep-cut); }
 .progress-dot.tier-krillion { background: var(--tier-krillion); }
 
+/* Panoramic Spacecraft Trajectory Viewport */
+.flight-viewport {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.94), rgba(14, 16, 22, 0.92));
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(242, 237, 228, 0.10);
+}
+
+.flight-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.flight-overlay-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#flight-zone-pill {
+  background: rgba(9, 10, 12, 0.84);
+  border-color: var(--border-glass);
+  color: var(--text-primary);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.flight-maneuver-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  background: rgba(9, 10, 12, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  white-space: nowrap;
+  animation: maneuverPop 260ms var(--ease-out) both;
+}
+
+.flight-maneuver-tag.maneuver-miss {
+  color: #8B919A;
+}
+
+.flight-maneuver-tag.maneuver-plankton {
+  color: #8B919A;
+}
+
+.flight-maneuver-tag.maneuver-too-clever {
+  color: #D97742;
+}
+
+.flight-maneuver-tag.maneuver-schooler {
+  color: #E6482E;
+}
+
+.flight-maneuver-tag.maneuver-rare {
+  color: #5DA9C7;
+}
+
+.flight-maneuver-tag.maneuver-deep-cut {
+  color: #A882D6;
+}
+
+.flight-maneuver-tag.maneuver-krillion {
+  color: #D4AF6A;
+  background: rgba(20, 17, 11, 0.88);
+  box-shadow: 0 0 16px rgba(212, 175, 106, 0.34), inset 0 0 8px rgba(212, 175, 106, 0.14);
+}
+
 .dive-stage-card {
   position: relative;
   padding: 28px;
@@ -1567,8 +1654,102 @@ button {
 
 /* Altitude Boost Reveal Card */
 .dive-reveal-card {
+  position: relative;
+  overflow: hidden;
   border-color: var(--border-strong);
   animation: revealRise 300ms var(--ease-out);
+}
+
+.dive-reveal-card.reveal-anim-miss {
+  border-color: rgba(139, 145, 154, 0.34);
+  animation: revealMissStall 450ms var(--ease-out) both;
+}
+
+.dive-reveal-card.reveal-anim-plankton {
+  border-color: rgba(139, 145, 154, 0.38);
+  animation: revealPlanktonDrop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dive-reveal-card.reveal-anim-too-clever {
+  border-color: rgba(217, 119, 66, 0.54);
+  animation: revealDecoyGlitch 480ms linear both;
+}
+
+.dive-reveal-card.reveal-anim-too-clever::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(217, 119, 66, 0.22) 38%,
+    rgba(217, 119, 66, 0.62) 50%,
+    rgba(242, 237, 228, 0.42) 53%,
+    rgba(217, 119, 66, 0.2) 66%,
+    transparent 100%
+  );
+  animation: revealDecoyScanSweep 480ms linear forwards;
+}
+
+.dive-reveal-card.reveal-anim-schooler {
+  border-color: rgba(230, 72, 46, 0.52);
+  animation: revealSchoolerBurn 500ms var(--ease-out) both;
+}
+
+.dive-reveal-card.reveal-anim-rare {
+  border-color: rgba(93, 169, 199, 0.52);
+  animation: revealRareSlipstream 560ms var(--ease-out) both;
+}
+
+.dive-reveal-card.reveal-anim-rare::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(93, 169, 199, 0.08) 38%,
+    rgba(93, 169, 199, 0.36) 49%,
+    rgba(242, 237, 228, 0.24) 52%,
+    rgba(93, 169, 199, 0.08) 62%,
+    transparent 80%
+  );
+  animation: revealSheenSweep 560ms var(--ease-out) forwards;
+}
+
+.dive-reveal-card.reveal-anim-deep-cut {
+  border-color: rgba(168, 130, 214, 0.54);
+  animation: revealDeepCutFold 620ms var(--ease-out) both;
+}
+
+.dive-reveal-card.reveal-anim-krillion {
+  border-color: rgba(212, 175, 106, 0.72);
+  animation: revealKrillionSingularity 720ms var(--ease-out) both;
+}
+
+.dive-reveal-card.reveal-anim-krillion::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    112deg,
+    transparent 16%,
+    rgba(212, 175, 106, 0.14) 35%,
+    rgba(242, 237, 228, 0.34) 48%,
+    rgba(212, 175, 106, 0.44) 53%,
+    rgba(212, 175, 106, 0.14) 65%,
+    transparent 84%
+  );
+  animation: revealSheenSweep 720ms var(--ease-out) forwards;
 }
 
 .reveal-header {
@@ -2822,6 +3003,185 @@ button {
   100% { transform: scale(2.05); opacity: 0.12; }
 }
 
+@keyframes maneuverPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes revealMissStall {
+  0% {
+    opacity: 0.15;
+    transform: translateY(-6px);
+  }
+  30% {
+    opacity: 0.62;
+    transform: translateY(4px);
+  }
+  52% {
+    opacity: 0.46;
+    transform: translateY(1px);
+  }
+  74% {
+    opacity: 0.92;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes revealPlanktonDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.985);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(3px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes revealDecoyGlitch {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  18% {
+    opacity: 0.9;
+    transform: translateX(6px);
+  }
+  34% {
+    opacity: 0.75;
+    transform: translateX(-5px);
+  }
+  52% {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+  70% {
+    opacity: 0.95;
+    transform: translateX(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealDecoyScanSweep {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(460%);
+  }
+}
+
+@keyframes revealSchoolerBurn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(242, 237, 228, 0.10);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(-3px);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), 0 0 24px rgba(230, 72, 46, 0.28), inset 0 1px 0 rgba(230, 72, 46, 0.45);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: var(--shadow-glass);
+  }
+}
+
+@keyframes revealRareSlipstream {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealSheenSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-115%);
+  }
+  20% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(115%);
+  }
+}
+
+@keyframes revealDeepCutFold {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), 0 0 0 rgba(168, 130, 214, 0);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.006);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), 0 0 28px rgba(168, 130, 214, 0.26), inset 0 0 0 1px rgba(168, 130, 214, 0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: var(--shadow-glass);
+  }
+}
+
+@keyframes revealKrillionSingularity {
+  0% {
+    opacity: 0;
+    transform: scale(0.93);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), 0 0 0 rgba(212, 175, 106, 0);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1.015);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56), 0 0 42px rgba(212, 175, 106, 0.38), inset 0 1px 0 rgba(242, 237, 228, 0.32);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), 0 0 22px rgba(212, 175, 106, 0.2), inset 0 1px 0 rgba(242, 237, 228, 0.14);
+  }
+}
+
 /* ==========================================================================
    Responsive Mobile Layout (<= 768px)
    ========================================================================== */
@@ -2921,6 +3281,23 @@ button {
     border-radius: var(--radius-lg);
   }
 
+  .flight-viewport {
+    height: 136px;
+    padding: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .flight-overlay-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .flight-maneuver-tag {
+    padding: 4px 10px;
+    font-size: 0.66rem;
+  }
+
   .primary-nav {
     order: 3;
     width: 100%;
@@ -2991,6 +3368,15 @@ button {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .dive-reveal-card[class*="reveal-anim-"],
+  .flight-maneuver-tag {
+    animation: none !important;
+  }
+
+  .dive-reveal-card[class*="reveal-anim-"]::after {
+    display: none !important;
+  }
 }
 
 body.reduced-motion *,
@@ -2999,4 +3385,13 @@ body.reduced-motion *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+body.reduced-motion .dive-reveal-card[class*="reveal-anim-"],
+body.reduced-motion .flight-maneuver-tag {
+  animation: none !important;
+}
+
+body.reduced-motion .dive-reveal-card[class*="reveal-anim-"]::after {
+  display: none !important;
 }

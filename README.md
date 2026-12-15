@@ -52,6 +52,7 @@ Then open `http://localhost:8765/` in your browser.
     └── ui/
         ├── icons.js            # 48 bespoke 1.5px-stroke geometric/observatory SVG icons
         ├── ocean-canvas.js     # 60fps 5-zone cosmic ascent HTML5 Canvas renderer
+        ├── flight-stage.js     # Live spacecraft trajectory viewport & 7 rarity animations
         ├── puffer-party.js     # Reactor Rush (AI bots & pass-and-play arena)
         └── app.js              # Main controller, Flight Recorder, Scan the Sector, Archive
 ```

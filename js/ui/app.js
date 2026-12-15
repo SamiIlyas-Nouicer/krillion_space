@@ -16,6 +16,26 @@
   const TIER_DISPLAY_ORDER = ['krillion', 'deep_cut', 'rare', 'schooler', 'too_clever', 'plankton'];
   const STATS_TIER_ORDER = ['krillion', 'deep_cut', 'rare', 'schooler', 'too_clever', 'plankton', 'miss'];
 
+  const TIER_MANEUVERS = {
+    miss: 'ENGINE STALL',
+    plankton: 'GRAVITY DRAG',
+    too_clever: 'DECOY INTERCEPTED',
+    schooler: 'STAGE BURN',
+    rare: 'ION SLIPSTREAM',
+    deep_cut: 'PHASE-FOLD WARP',
+    krillion: 'SINGULARITY JUMP'
+  };
+
+  const REVEAL_ANIM_CLASSES = [
+    'reveal-anim-miss',
+    'reveal-anim-plankton',
+    'reveal-anim-too-clever',
+    'reveal-anim-schooler',
+    'reveal-anim-rare',
+    'reveal-anim-deep-cut',
+    'reveal-anim-krillion'
+  ];
+
   const appState = {
     currentView: 'home',
     selectedPace: 'standard',
@@ -132,6 +152,13 @@
 
   function tierCssClass(tierId) {
     return 'tier-' + String(tierId || 'miss').replace(/_/g, '-');
+  }
+
+  function clearRevealAnimations(revealEl) {
+    if (!revealEl || !revealEl.classList) return;
+    for (let i = 0; i < REVEAL_ANIM_CLASSES.length; i++) {
+      revealEl.classList.remove(REVEAL_ANIM_CLASSES[i]);
+    }
   }
 
   function formatMeters(meters) {
@@ -254,6 +281,9 @@
     if (canvas && typeof canvas.setReducedMotion === 'function') {
       canvas.setReducedMotion(reduced);
     }
+    if (global.ApogeeFlight && typeof global.ApogeeFlight.setReducedMotion === 'function') {
+      global.ApogeeFlight.setReducedMotion(reduced);
+    }
     if (document.body) {
       document.body.classList.toggle('reduced-motion', reduced);
     }
@@ -362,6 +392,9 @@
     if (previous === 'dive' && target !== 'dive') {
       clearDiveTimers();
       appState.dive = null;
+      if (global.ApogeeFlight && typeof global.ApogeeFlight.pause === 'function') {
+        global.ApogeeFlight.pause();
+      }
     }
 
     if (previous === 'puffer' && target !== 'puffer') {
@@ -376,6 +409,12 @@
     const views = document.querySelectorAll('#app-main .view');
     for (let i = 0; i < views.length; i++) {
       views[i].classList.toggle('active', views[i].id === 'view-' + target);
+    }
+
+    if (target === 'dive') {
+      if (global.ApogeeFlight && typeof global.ApogeeFlight.resume === 'function') {
+        global.ApogeeFlight.resume();
+      }
     }
 
     const navTabs = document.querySelectorAll('.primary-nav .nav-tab');
@@ -605,6 +644,17 @@
     }
 
     showView('dive');
+    if (global.ApogeeFlight && typeof global.ApogeeFlight.resetMission === 'function') {
+      global.ApogeeFlight.resetMission();
+    }
+    const flightZoneEl = $('flight-zone-pill');
+    if (flightZoneEl) {
+      flightZoneEl.textContent = 'LAUNCH PAD // 0 LY';
+    }
+    const maneuverEl = $('flight-maneuver-tag');
+    if (maneuverEl) {
+      maneuverEl.className = 'flight-maneuver-tag hidden mono';
+    }
     const canvas = getCanvas();
     if (canvas && typeof canvas.setTargetDepth === 'function') {
       canvas.setTargetDepth(0);
@@ -703,8 +753,15 @@
     const constraintEl = $('dive-constraint-pill');
     const promptTextEl = $('dive-prompt-text');
     const sonarBtn = $('btn-sonar-ping');
+    const maneuverEl = $('flight-maneuver-tag');
 
-    if (revealEl) revealEl.classList.add('hidden');
+    if (maneuverEl) {
+      maneuverEl.className = 'flight-maneuver-tag hidden mono';
+    }
+    if (revealEl) {
+      revealEl.classList.add('hidden');
+      clearRevealAnimations(revealEl);
+    }
     if (stageEl) stageEl.classList.remove('hidden');
     if (hintBoxEl) hintBoxEl.classList.add('hidden');
     if (hintTextEl) hintTextEl.textContent = '';
@@ -997,9 +1054,18 @@
     const buddyAvatarEl = $('reveal-buddy-avatar');
     const buddyQuoteEl = $('reveal-buddy-quote');
     const nextBtnEl = $('btn-next-prompt');
+    const flightZoneEl = $('flight-zone-pill');
+    const maneuverEl = $('flight-maneuver-tag');
+
+    const cssTier = tierCssClass(resultObj.tier).replace(/^tier-/, '');
 
     if (stageEl) stageEl.classList.add('hidden');
-    if (revealEl) revealEl.classList.remove('hidden');
+    if (revealEl) {
+      revealEl.classList.remove('hidden');
+      clearRevealAnimations(revealEl);
+      void revealEl.offsetWidth;
+      revealEl.classList.add('reveal-anim-' + cssTier);
+    }
 
     const tierInfo = getTierInfo(resultObj.tier);
     if (tierBadgeEl) {
@@ -1063,19 +1129,47 @@
       nextBtnEl.focus();
     }
 
-    // Canvas, Rail, HUD & Audio feedback
+    // Flight trajectory, Canvas, Rail, HUD & Audio feedback
+    const prevDepth = Math.max(0, dive.totalDepth - (Number(resultObj.depth) || 0));
+    const newDepth = dive.totalDepth;
+
+    if (global.ApogeeFlight && typeof global.ApogeeFlight.flyTo === 'function') {
+      global.ApogeeFlight.flyTo({
+        fromDepth: prevDepth,
+        toDepth: newDepth,
+        deltaDepth: resultObj.depth,
+        tier: resultObj.tier
+      });
+    }
+
     const canvas = getCanvas();
     if (canvas) {
       if (typeof canvas.setTargetDepth === 'function') {
-        canvas.setTargetDepth(dive.totalDepth);
+        canvas.setTargetDepth(newDepth);
+      }
+      if (typeof canvas.triggerWarp === 'function') {
+        canvas.triggerWarp(resultObj.tier);
       }
       if (resultObj.tier !== 'miss' && typeof canvas.triggerBurst === 'function') {
         canvas.triggerBurst(resultObj.tier);
       }
     }
 
-    updateDepthRail(dive.totalDepth);
-    updateHeaderHUD(null, dive.totalDepth);
+    if (flightZoneEl) {
+      const zoneInfo = canvas && typeof canvas.getZoneForDepth === 'function'
+        ? canvas.getZoneForDepth(newDepth)
+        : null;
+      const zoneName = zoneInfo && zoneInfo.name ? String(zoneInfo.name).toUpperCase() : 'LAUNCH PAD';
+      flightZoneEl.textContent = zoneName + ' // ' + formatMeters(newDepth);
+    }
+
+    if (maneuverEl) {
+      maneuverEl.className = 'flight-maneuver-tag mono maneuver-' + cssTier;
+      maneuverEl.textContent = TIER_MANEUVERS[resultObj.tier] || 'MANEUVER COMPLETE';
+    }
+
+    updateDepthRail(newDepth);
+    updateHeaderHUD(null, newDepth);
 
     const audio = getAudio();
     if (audio) {
@@ -1853,6 +1947,17 @@
       diveForm.addEventListener('submit', handleAnswerSubmit);
     }
 
+    const diveAnswerInput = $('dive-answer-input');
+    if (diveAnswerInput) {
+      diveAnswerInput.addEventListener('input', function () {
+        if (appState.dive && appState.dive.phase === 'guessing') {
+          if (global.ApogeeFlight && typeof global.ApogeeFlight.pulseTyping === 'function') {
+            global.ApogeeFlight.pulseTyping();
+          }
+        }
+      });
+    }
+
     const btnSonar = $('btn-sonar-ping');
     if (btnSonar) {
       btnSonar.addEventListener('click', handleSonarPing);
@@ -2060,6 +2165,16 @@
       }
       if (typeof canvas.setTargetDepth === 'function') {
         canvas.setTargetDepth(150);
+      }
+    }
+
+    if (global.ApogeeFlight && typeof global.ApogeeFlight.init === 'function') {
+      global.ApogeeFlight.init($('flight-canvas'));
+      if (typeof global.ApogeeFlight.setReducedMotion === 'function') {
+        global.ApogeeFlight.setReducedMotion(Boolean(state.settings && state.settings.reducedMotion));
+      }
+      if (appState.currentView !== 'dive' && typeof global.ApogeeFlight.pause === 'function') {
+        global.ApogeeFlight.pause();
       }
     }
 

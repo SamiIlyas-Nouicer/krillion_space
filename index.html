@@ -304,6 +304,15 @@
           </div>
         </div>
 
+        <!-- Live Spacecraft Trajectory Viewport -->
+        <div id="flight-viewport" class="flight-viewport glass-card" aria-label="Spacecraft Orbital Trajectory">
+          <canvas id="flight-canvas" class="flight-canvas" aria-hidden="true"></canvas>
+          <div class="flight-overlay-top">
+            <span id="flight-zone-pill" class="pill mono">LAUNCH PAD // 0 LY</span>
+            <span id="flight-maneuver-tag" class="flight-maneuver-tag hidden mono">STANDBY</span>
+          </div>
+        </div>
+
         <!-- Active Stage Card -->
         <article id="dive-stage" class="glass-card dive-stage-card">
           <div class="stage-meta-row">
@@ -729,6 +738,7 @@
   <script defer src="js/engine/storage.js"></script>
   <script defer src="js/engine/audio.js"></script>
   <script defer src="js/ui/ocean-canvas.js"></script>
+  <script defer src="js/ui/flight-stage.js"></script>
   <script defer src="js/ui/puffer-party.js"></script>
   <script defer src="js/ui/app.js"></script>
 </body>

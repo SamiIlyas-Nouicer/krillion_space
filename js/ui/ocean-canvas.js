@@ -97,6 +97,18 @@
   const burstParticles = [];
   const shockwaves = [];
 
+  const warpState = {
+    active: false,
+    tier: 'rare',
+    t: 0,
+    duration: 1.0,
+    starSpeedMult: 1,
+    implode: 0,
+    scanline: 0,
+    portal: 0,
+    eclipse: 0
+  };
+
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
   }
@@ -481,12 +493,22 @@
 
   function drawStarfield(depth, dt) {
     const starVis = clamp(0.38 + (depth / 1100) * 0.62, 0.38, 1);
+    const speedMult = warpState.active && !reducedMotion ? warpState.starSpeedMult : 1;
+    const cx = width * 0.56;
+    const cy = height * 0.46;
 
     ctx.save();
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       if (!reducedMotion) {
-        s.y += s.drift * dt;
+        if (warpState.active && warpState.implode > 0) {
+          const dx = 0.56 - s.x;
+          const dy = 0.46 - s.y;
+          s.x += dx * warpState.implode * 0.65 * dt;
+          s.y += dy * warpState.implode * 0.65 * dt;
+        } else {
+          s.y += s.drift * speedMult * dt;
+        }
         if (s.y > 1.02) {
           s.y = -0.02;
           s.x = Math.random();
@@ -496,6 +518,44 @@
       const sy = s.y * height;
       const twinkle = reducedMotion ? 0.8 : 0.55 + 0.45 * Math.sin(elapsed * s.twinkleSpeed + s.phase);
       const alpha = (0.28 + 0.66 * twinkle) * starVis;
+
+      if (warpState.active && !reducedMotion && speedMult > 1.5) {
+        const vx = sx - cx;
+        const vy = sy - cy;
+        const dist = Math.hypot(vx, vy) || 1;
+        const stretchFactor = clamp((speedMult - 1.5) / 7.5, 0.1, 1);
+        const len = (8 + s.r * 24) * stretchFactor * (0.45 + dist / Math.max(width, height));
+
+        let dirX = 1;
+        let dirY = 0;
+        if (warpState.tier === 'rare') {
+          // Smooth horizontal-radial slipstream needles
+          dirX = lerp(1, vx / dist, 0.45);
+          dirY = lerp(0, vy / dist, 0.45);
+        } else {
+          // Radial warp streaks
+          dirX = vx / dist;
+          dirY = vy / dist;
+        }
+
+        const x2 = sx - dirX * len;
+        const y2 = sy - dirY * len;
+        let streakRgb = s.tint;
+        if (warpState.tier === 'rare') streakRgb = i % 2 === 0 ? '93, 169, 199' : '242, 237, 228';
+        else if (warpState.tier === 'deep_cut') streakRgb = i % 2 === 0 ? '168, 130, 214' : '242, 237, 228';
+        else if (warpState.tier === 'krillion') streakRgb = i % 3 === 0 ? '242, 237, 228' : '212, 175, 106';
+
+        const grad = ctx.createLinearGradient(sx, sy, x2, y2);
+        grad.addColorStop(0, 'rgba(' + streakRgb + ', ' + clamp(alpha * 1.15, 0, 1).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(' + streakRgb + ', 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = s.r * (warpState.tier === 'krillion' ? 1.45 : 1.15);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        continue;
+      }
 
       ctx.fillStyle = 'rgba(' + s.tint + ', ' + alpha.toFixed(3) + ')';
       ctx.beginPath();
@@ -902,6 +962,189 @@
     }
   }
 
+  function updateWarpState(dt) {
+    if (!warpState.active) return;
+    warpState.t += dt;
+    const t = warpState.t;
+    const dur = warpState.duration;
+    if (t >= dur) {
+      warpState.active = false;
+      warpState.starSpeedMult = 1;
+      warpState.implode = 0;
+      warpState.scanline = 0;
+      warpState.portal = 0;
+      warpState.eclipse = 0;
+      return;
+    }
+
+    const p = clamp(t / dur, 0, 1);
+    const decay = 1 - p;
+    warpState.implode = 0;
+    warpState.scanline = 0;
+    warpState.portal = 0;
+    warpState.eclipse = 0;
+    warpState.starSpeedMult = 1;
+
+    if (warpState.tier === 'miss') {
+      warpState.starSpeedMult = lerp(0.35, 1, p);
+    } else if (warpState.tier === 'plankton') {
+      warpState.starSpeedMult = lerp(1.35, 1, p);
+    } else if (warpState.tier === 'too_clever') {
+      warpState.scanline = p;
+      warpState.starSpeedMult = lerp(1.6, 1, p);
+    } else if (warpState.tier === 'schooler') {
+      warpState.starSpeedMult = 1 + 1.2 * Math.sin(p * Math.PI);
+    } else if (warpState.tier === 'rare') {
+      warpState.starSpeedMult = 1 + 3.0 * Math.pow(decay, 0.75);
+    } else if (warpState.tier === 'deep_cut') {
+      warpState.portal = p;
+      warpState.starSpeedMult = 1 + 4.5 * Math.pow(decay, 0.7);
+    } else if (warpState.tier === 'krillion') {
+      if (t <= 0.2) {
+        warpState.implode = clamp(t / 0.2, 0, 1);
+        warpState.starSpeedMult = 0.25;
+      } else {
+        const jp = clamp((t - 0.2) / (dur - 0.2), 0, 1);
+        warpState.eclipse = jp;
+        warpState.starSpeedMult = 1 + 8.0 * Math.pow(1 - jp, 1.15);
+      }
+    }
+  }
+
+  function drawWarpEffects() {
+    if (!warpState.active || reducedMotion) return;
+    const t = warpState.t;
+    const p = clamp(t / warpState.duration, 0, 1);
+    const cx = width * 0.56;
+    const cy = height * 0.46;
+    const maxDim = Math.max(width, height);
+
+    ctx.save();
+    if (warpState.tier === 'miss') {
+      const alpha = Math.sin(p * Math.PI) * 0.42;
+      const vig = ctx.createRadialGradient(cx, cy, maxDim * 0.14, cx, cy, maxDim * 0.75);
+      vig.addColorStop(0, 'rgba(9, 10, 12, 0)');
+      vig.addColorStop(1, 'rgba(4, 5, 8, ' + alpha.toFixed(3) + ')');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, width, height);
+    } else if (warpState.tier === 'plankton') {
+      for (let i = 0; i < 3; i++) {
+        const gp = clamp(p * 1.15 - i * 0.14, 0, 1);
+        if (gp <= 0 || gp >= 1) continue;
+        const ry = height * (0.22 + gp * 0.68);
+        const alpha = Math.sin(gp * Math.PI) * 0.24;
+        ctx.strokeStyle = 'rgba(139, 145, 154, ' + alpha.toFixed(3) + ')';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, ry, width * (0.28 + i * 0.1), 24, 0, 0, Math.PI);
+        ctx.stroke();
+      }
+    } else if (warpState.tier === 'too_clever') {
+      const sweepY = p * height;
+      const alpha = Math.sin(p * Math.PI) * 0.55;
+      const bandGrad = ctx.createLinearGradient(0, sweepY - 26, 0, sweepY + 26);
+      bandGrad.addColorStop(0, 'rgba(217, 119, 66, 0)');
+      bandGrad.addColorStop(0.5, 'rgba(217, 119, 66, ' + (alpha * 0.35).toFixed(3) + ')');
+      bandGrad.addColorStop(1, 'rgba(217, 119, 66, 0)');
+      ctx.fillStyle = bandGrad;
+      ctx.fillRect(0, sweepY - 26, width, 52);
+
+      ctx.strokeStyle = 'rgba(217, 119, 66, ' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, sweepY);
+      ctx.lineTo(width, sweepY);
+      ctx.stroke();
+
+      // Subtle crisp interference scanlines
+      ctx.fillStyle = 'rgba(217, 119, 66, ' + (alpha * 0.28).toFixed(3) + ')';
+      for (let i = -3; i <= 3; i++) {
+        if (i === 0) continue;
+        ctx.fillRect(0, sweepY + i * 9, width, 1);
+      }
+    } else if (warpState.tier === 'schooler') {
+      const r = 40 + (1 - Math.pow(1 - p, 2)) * maxDim * 0.52;
+      const alpha = (1 - p) * 0.42;
+      ctx.strokeStyle = 'rgba(230, 72, 46, ' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 2.0 * (1 - p) + 0.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.82, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+    } else if (warpState.tier === 'rare') {
+      const alpha = Math.sin(p * Math.PI) * 0.16;
+      const bloom = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxDim * 0.55);
+      bloom.addColorStop(0, 'rgba(93, 169, 199, ' + alpha.toFixed(3) + ')');
+      bloom.addColorStop(1, 'rgba(93, 169, 199, 0)');
+      ctx.fillStyle = bloom;
+      ctx.fillRect(0, 0, width, height);
+    } else if (warpState.tier === 'deep_cut') {
+      const alpha = Math.sin(p * Math.PI) * 0.46;
+      const baseR = 44 + p * maxDim * 0.46;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.85);
+      ctx.strokeStyle = 'rgba(168, 130, 214, ' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const px = Math.cos(a) * baseR;
+        const py = Math.sin(a) * baseR;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.rotate(-t * 1.45);
+      ctx.strokeStyle = 'rgba(242, 237, 228, ' + (alpha * 0.55).toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (warpState.tier === 'krillion') {
+      if (t <= 0.2) {
+        // 0.2s inward gravitational pull
+        const impP = clamp(t / 0.2, 0, 1);
+        const pullR = lerp(maxDim * 0.36, 18, impP);
+        ctx.strokeStyle = 'rgba(212, 175, 106, ' + (0.62 * impP).toFixed(3) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, pullR, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Full-screen champagne-gold eclipse shockwave decaying smoothly over remaining 1.6s
+        const jp = warpState.eclipse;
+        const waveR = 24 + (1 - Math.pow(1 - jp, 2.2)) * maxDim * 0.85;
+        const alpha = Math.pow(1 - jp, 1.3);
+
+        const corona = ctx.createRadialGradient(cx, cy, waveR * 0.15, cx, cy, waveR * 1.15);
+        corona.addColorStop(0, 'rgba(212, 175, 106, ' + (0.22 * alpha).toFixed(3) + ')');
+        corona.addColorStop(0.6, 'rgba(212, 175, 106, ' + (0.09 * alpha).toFixed(3) + ')');
+        corona.addColorStop(1, 'rgba(212, 175, 106, 0)');
+        ctx.fillStyle = corona;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = 'rgba(212, 175, 106, ' + (0.75 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = 2.8 * alpha + 0.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(242, 237, 228, ' + (0.55 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = 1.2 * alpha + 0.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, waveR * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   function frame(timestamp) {
     if (!ctx) return;
     if (!lastTime) lastTime = timestamp;
@@ -910,6 +1153,7 @@
 
     if (!reducedMotion) {
       elapsed += dt;
+      updateWarpState(dt);
     }
 
     const smoothFactor = reducedMotion ? 1 : 1 - Math.exp(-3.4 * dt);
@@ -926,6 +1170,7 @@
     drawNebulaZone(currentDepth, dt);
     drawDeepVoidZone(currentDepth, dt);
     drawApogeeZone(currentDepth, dt);
+    drawWarpEffects();
     drawBursts(dt);
 
     rafId = global.requestAnimationFrame(frame);
@@ -1000,12 +1245,41 @@
     }
   }
 
+  function triggerWarp(tierId) {
+    if (reducedMotion || !width || !height) return;
+    const norm = String(tierId || 'rare').trim().toLowerCase().replace(/-/g, '_');
+    const durations = {
+      miss: 0.6,
+      plankton: 0.8,
+      too_clever: 0.9,
+      schooler: 1.0,
+      rare: 1.2,
+      deep_cut: 1.4,
+      krillion: 1.8
+    };
+    const tier = durations[norm] ? norm : 'rare';
+
+    warpState.active = true;
+    warpState.tier = tier;
+    warpState.t = 0;
+    warpState.duration = durations[tier];
+    warpState.starSpeedMult = 1;
+    warpState.implode = 0;
+    warpState.scanline = 0;
+    warpState.portal = 0;
+    warpState.eclipse = 0;
+  }
+
   function setBuddy(buddy) {
     equippedBuddy = buddy || null;
   }
 
   function setReducedMotion(flag) {
     reducedMotion = Boolean(flag);
+    if (reducedMotion) {
+      warpState.active = false;
+      warpState.starSpeedMult = 1;
+    }
     if (document.body) {
       document.body.classList.toggle('reduced-motion', reducedMotion);
     }
@@ -1016,6 +1290,7 @@
     setTargetDepth: setTargetDepth,
     getZoneForDepth: getZoneForDepth,
     triggerBurst: triggerBurst,
+    triggerWarp: triggerWarp,
     setBuddy: setBuddy,
     setReducedMotion: setReducedMotion
   };
